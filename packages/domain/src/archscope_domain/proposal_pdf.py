@@ -21,6 +21,7 @@ from fpdf import FPDF
 from fpdf.enums import TableCellFillMode, XPos, YPos
 from fpdf.fonts import FontFace
 
+from archscope_domain import branding
 from archscope_domain.exporters import _pdf_safe
 from archscope_domain.proposal import (
     OPTIONAL_SECTIONS,
@@ -49,17 +50,16 @@ def _rgb(hex_color: str) -> tuple[int, int, int]:
     return tuple(int(hex_color[i : i + 2], 16) for i in (0, 2, 4))  # type: ignore[return-value]
 
 
-# SonaMation palette — same values as core.theme (kept as literals here so
-# PDF generation doesn't import Streamlit).
-PURPLE_DARK = _rgb("#2A2058")
-PURPLE = _rgb("#3D2E7C")
-PURPLE_LIGHT = _rgb("#5B45B0")
-ORANGE = _rgb("#F7791D")
-TEXT_DARK = _rgb("#14121F")
-TEXT_BODY = _rgb("#3E3A4D")
+# SonaMation palette, as RGB tuples for fpdf2 (hex values live in branding).
+PURPLE_DARK = _rgb(branding.PURPLE_DARK)
+PURPLE = _rgb(branding.PURPLE)
+PURPLE_LIGHT = _rgb(branding.PURPLE_LIGHT)
+ORANGE = _rgb(branding.ORANGE)
+TEXT_DARK = _rgb(branding.TEXT_DARK)
+TEXT_BODY = _rgb(branding.TEXT_BODY)
 MUTED = (150, 145, 168)
-BG_ALT = _rgb("#F6F5FA")
-BORDER = _rgb("#E4E1EE")
+BG_ALT = _rgb(branding.BG_ALT)
+BORDER = _rgb(branding.BORDER)
 WHITE = (255, 255, 255)
 
 # Scope bucket colors: (header fill, light tint, heading, one-line explainer)

@@ -9,7 +9,7 @@ exactly what's wrong (rather than the page failing somewhere deep in a
 widget call).
 
 Loads are cached on the file's modification time, so an edited YAML is
-picked up on the next Streamlit rerun without restarting the app.
+picked up on the next request without restarting the API.
 """
 
 from __future__ import annotations

@@ -7,8 +7,7 @@ Architecture Generator or Portal Auditor: there's no computation to test,
 just consistent formatting across four downloadable formats. A ``Section``
 is a ``(title, rows)`` pair, where each row is an ordered dict of
 ``column -> value``; column order is taken from the first row's keys, so
-callers should build rows with consistent key order (e.g. from a
-``pandas.DataFrame.to_dict("records")``).
+callers should build rows with consistent key order.
 
 Every format here is picked to require no system binary: python-docx and
 openpyxl write their formats directly, and fpdf2 is a pure-Python PDF
@@ -22,7 +21,6 @@ import csv
 import io
 import re
 
-import pandas as pd
 from docx import Document
 from docx.text.paragraph import Paragraph
 from fpdf import FPDF
@@ -36,21 +34,6 @@ Section = tuple[str, list[dict[str, str]]]
 
 def _columns(rows: list[dict[str, str]]) -> list[str]:
     return list(rows[0].keys()) if rows else []
-
-
-def clean_rows(df: pd.DataFrame, required_columns: list[str] | None = None) -> list[dict[str, str]]:
-    """Convert an edited ``st.data_editor`` DataFrame into clean
-    string-valued rows for a :data:`Section`, dropping rows where every
-    column in ``required_columns`` (default: all columns) is blank —
-    covers the trailing empty row Streamlit's dynamic-rows editor always
-    offers, plus any row a user added and then abandoned."""
-    rows: list[dict[str, str]] = []
-    for record in df.to_dict("records"):
-        cleaned = {col: "" if pd.isna(value) else str(value) for col, value in record.items()}
-        required = required_columns or list(cleaned.keys())
-        if any(cleaned.get(col, "").strip() for col in required):
-            rows.append(cleaned)
-    return rows
 
 
 def sections_to_docx(title: str, subtitle: str, sections: list[Section]) -> io.BytesIO:

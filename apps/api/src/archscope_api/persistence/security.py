@@ -14,7 +14,7 @@ _HASH_ITERATIONS = 600_000
 
 
 def hash_password(password: str, *, iterations: int = _HASH_ITERATIONS) -> str:
-    """``pbkdf2_sha256$<iterations>$<salt>$<hex digest>`` (same format as the legacy app)."""
+    """``pbkdf2_sha256$<iterations>$<salt>$<hex digest>``."""
     salt = secrets.token_hex(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), iterations).hex()
     return f"{_HASH_PREFIX}${iterations}${salt}${digest}"

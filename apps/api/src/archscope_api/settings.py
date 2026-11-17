@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     # Where saved documents' bytes live (a directory; swap for object storage later).
     blob_dir: str = "./var/blobs"
     # "local" keeps library files in blob_dir; "database" keeps them in the
-    # database (use it on hosts whose disk is wiped on restart, e.g. Cloud Run).
+    # database (use it on hosts whose disk is wiped on restart, e.g. Render's free tier).
     blob_store: Literal["local", "database"] = "local"
     # Encrypts stored credentials (HubSpot token, AI keys). Required
     # outside local/test; generate with `python -m archscope_api.cli secret-key`.
@@ -57,8 +57,8 @@ class Settings(BaseSettings):
     # Only these email domains may create an account themselves
     # (comma-separated, e.g. "sonamation.com"); empty = any domain.
     signup_allowed_domains: str = ""
-    # Outgoing email (verification codes). The legacy app's FEEDBACK_SMTP_*
-    # variables are accepted too. Without SMTP, local/test environments write
+    # Outgoing email (verification codes). FEEDBACK_SMTP_* names are accepted
+    # too, so existing deployments keep working. Without SMTP, local/test environments write
     # emails to `outbox_dir` (and log the code); elsewhere sign-up is off.
     smtp_host: str | None = Field(default=None, validation_alias=AliasChoices("ARCHSCOPE_SMTP_HOST", "FEEDBACK_SMTP_HOST"))
     smtp_port: int = Field(default=587, validation_alias=AliasChoices("ARCHSCOPE_SMTP_PORT", "FEEDBACK_SMTP_PORT"))
@@ -72,8 +72,8 @@ class Settings(BaseSettings):
     smtp_security: str = "starttls"
     mail_from: str | None = Field(default=None, validation_alias=AliasChoices("ARCHSCOPE_MAIL_FROM", "FEEDBACK_FROM"))
     outbox_dir: str = "./var/outbox"
-    # Where the in-app Feedback button sends bug reports and ideas (the legacy
-    # app's FEEDBACK_TO works too). Uses the SMTP settings above.
+    # Where the in-app Feedback button sends bug reports and ideas
+    # (FEEDBACK_TO works too). Uses the SMTP settings above.
     feedback_to: str = Field(
         default="aylin@sonamation.com", validation_alias=AliasChoices("ARCHSCOPE_FEEDBACK_TO", "FEEDBACK_TO")
     )

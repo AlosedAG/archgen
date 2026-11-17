@@ -1,6 +1,6 @@
 """API test harness: an isolated app per test (with its own SQLite
 database and a seeded workspace + user), an async HTTP client over ASGI
-(no network, no server), the Streamlit-era golden fixtures, and an
+(no network, no server), the domain's golden fixtures, and an
 in-memory read-only portal.
 
 ``client`` is signed in as the seeded user (the principal dependency is
@@ -165,7 +165,7 @@ def portal_reader() -> InMemoryPortalReader:
 
 @pytest.fixture(scope="session")
 def golden() -> Callable[[str], Any]:
-    """Load a golden fixture captured from the Streamlit-era code."""
+    """Load a golden fixture (packages/domain/tests/golden)."""
 
     def load(name: str) -> Any:
         return json.loads((GOLDEN_DIR / f"{name}.json").read_text(encoding="utf-8"))

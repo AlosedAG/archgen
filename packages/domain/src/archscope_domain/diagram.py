@@ -9,8 +9,8 @@ attached to each object.
 
 Deliberately built as two flat lists of small dataclasses
 (``DiagramNode`` / ``DiagramEdge``) rather than rendered straight off the
-source data. ``app_pages/5_Architecture_Diagram.py`` loads them into editable
-tables first, so a user can fix something the generator or the audit got
+source data. The web app's Architecture Diagram page loads them into
+editable tables first, so a user can fix something the generator or the audit got
 wrong (rename an object, drop a spurious association, correct a
 cardinality) before rendering or exporting — the generator/audit output is
 a starting point, not the final word on the client's environment.
@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import dataclasses
 import json
-from typing import Any
 from xml.sax.saxutils import escape
 
 from archscope_domain.audit import STANDARD_TYPE_ID_LABELS
@@ -296,16 +295,6 @@ def diagram_to_json(nodes: list[DiagramNode], edges: list[DiagramEdge]) -> str:
         "edges": [dataclasses.asdict(e) for e in edges],
     }
     return json.dumps(payload, indent=2)
-
-
-def nodes_edges_from_dicts(
-    node_dicts: list[dict[str, Any]], edge_dicts: list[dict[str, Any]]
-) -> tuple[list[DiagramNode], list[DiagramEdge]]:
-    """Inverse of the ``{"nodes": [...], "edges": [...]}`` shape
-    :func:`diagram_to_json` writes -- reconstructs typed nodes/edges from
-    plain dicts (e.g. loaded back out of a saved Project Library snapshot)
-    so callers can feed them straight into :func:`to_graphviz` again."""
-    return [DiagramNode(**d) for d in node_dicts], [DiagramEdge(**d) for d in edge_dicts]
 
 
 _KIND_ORDER = {"Standard": 0, "Custom": 1, "Activity": 2}

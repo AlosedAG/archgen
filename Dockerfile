@@ -1,10 +1,8 @@
-# ArchitectureScope API (apps/api) — the container Cloud Run runs.
-# Built from the repository root because the API uses the shared
-# packages/domain and packages/integrations. See the deployment guide.
+# ArchitectureScope API (apps/api) — the container Render runs (see
+# render.yaml and deploy/RENDER.md). Built from the repository root because
+# the API uses the shared packages/domain and packages/integrations.
 #
-#   gcloud run deploy archscope-api --source . ...
-#
-# On start it applies database migrations, then serves on $PORT (Cloud Run
+# On start it applies database migrations, then serves on $PORT (Render
 # sets it; 8080 otherwise).
 
 FROM python:3.12-slim
@@ -23,7 +21,7 @@ COPY packages ./packages
 COPY apps/api ./apps/api
 RUN uv sync --frozen --no-dev --package archscope-api
 
-# Production defaults: library files in the database (Cloud Run's disk is wiped on restart).
+# Production defaults: library files in the database (the container's disk is wiped on restart).
 ENV PATH="/app/.venv/bin:$PATH" \
     ARCHSCOPE_ENVIRONMENT=production \
     ARCHSCOPE_BLOB_STORE=database

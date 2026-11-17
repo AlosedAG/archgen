@@ -16,9 +16,9 @@ The questions themselves (labels, input types, dropdown options) live in
 the conditional follow-ups and required tasks they trigger live in
 ``config/discovery_rules.yaml``, loaded by :mod:`archscope_domain.discovery_rules`.
 
-Kept free of Streamlit so it's unit-testable with a fake Anthropic client:
-the page (``app_pages/11_Discovery_Call_Assistant.py``) only collects
-inputs and renders what :func:`stream_document` yields.
+Kept free of any web framework so it's unit-testable with a fake Anthropic
+client: the API (``archscope_api.routers.v1.discovery``) only collects
+inputs and streams what :func:`stream_document` yields.
 """
 
 from __future__ import annotations
@@ -330,11 +330,6 @@ def answered_count(section_notes: dict[str, Any], question_ids: list[str] | None
     if question_ids is not None:
         answers = {k: answers.get(k) for k in question_ids}
     return sum(1 for v in answers.values() if format_answer(v))
-
-
-def flagged_keys(section_notes: dict[str, Any]) -> list[str]:
-    """Ids of the questions in a section flagged for follow-up."""
-    return [key for key, v in section_notes.get("answers", {}).items() if as_answer(v)["flagged"]]
 
 
 def has_any_notes(notes: dict[str, dict[str, Any]]) -> bool:

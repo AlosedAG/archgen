@@ -11,16 +11,17 @@ properties are always Keep, matching the example workbook's own rule):
 
 - **Fill %** — the share of a sampled batch of records that have a value
   set for the property (same sampling ``PortalAuditor`` already uses).
-- **Uses** — the number of this portal's workflows whose actions
-  reference the property by name. This tool only ever pulls workflows
-  (see :class:`~archscope_domain.ports.PortalReader`) — it does not read forms,
-  lists, reports, or dashboards — so "Uses" undercounts real usage
+- **Uses** — the number of this portal's workflows that reference the
+  property by name anywhere in their actions, including actions and
+  branch conditions nested inside if/then branches. This tool only ever
+  pulls workflows (see :class:`~archscope_domain.ports.PortalReader`) — it
+  does not read forms, lists, reports, or dashboards — so "Uses" undercounts real usage
   whenever a property is only referenced from one of those. Every export
   says this plainly rather than implying a complete usage picture.
 
 Exports as a 4-sheet .xlsx (Summary, Flagged for Action, All Properties,
 How to use) and a PDF report capped at 10 pages, both styled with the
-``core.theme`` audit palette to match the two reference files.
+:mod:`archscope_domain.branding` audit palette to match the two reference files.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ import io
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import Any
 
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
@@ -145,18 +147,38 @@ def _rate_property(is_custom: bool, fill_pct: float, uses: int) -> tuple[str, st
     return RATING_REVIEW, f"Custom · {pct}% filled but 0 workflows reference it — verify before removing."
 
 
+# Keys under which HubSpot's workflow JSON names a property: set/copy
+# actions (``propertyName``, ``sourceProperty``, ``targetProperty``) and
+# branch filter conditions (``property``).
+_PROPERTY_KEYS = ("propertyName", "property", "sourceProperty", "targetProperty")
+
+
+def _referenced_properties(node: Any, found: set[str]) -> None:
+    """Collect every property name referenced anywhere in a workflow's
+    actions, walking nested structures — if/then branches keep their own
+    actions (``acceptActions`` / ``rejectActions``) and conditions
+    (``filters``) inside the branch action, not at the top level."""
+    if isinstance(node, dict):
+        for key in _PROPERTY_KEYS:
+            value = node.get(key)
+            if isinstance(value, str) and value:
+                found.add(value)
+        for value in node.values():
+            if isinstance(value, (dict, list)):
+                _referenced_properties(value, found)
+    elif isinstance(node, list):
+        for item in node:
+            _referenced_properties(item, found)
+
+
 def _workflow_property_uses(workflows: list[PortalWorkflow]) -> Counter[str]:
-    """Count distinct workflows whose actions set/reference each property
-    by internal name. This is the only usage signal this read-only tool
-    can see — it does not pull forms, lists, or reports."""
+    """Count distinct workflows that reference each property by internal
+    name, at any depth of their actions. This is the only usage signal
+    this read-only tool can see — it does not pull forms, lists, or reports."""
     counts: Counter[str] = Counter()
     for wf in workflows:
         referenced: set[str] = set()
-        for action in wf.actions:
-            if isinstance(action, dict):
-                name = action.get("propertyName")
-                if name:
-                    referenced.add(str(name))
+        _referenced_properties(wf.actions, referenced)
         counts.update(referenced)
     return counts
 
@@ -201,11 +223,16 @@ def run_property_audit(client: PortalReader, snapshot: PortalSnapshot, rules: Ru
             continue
         prop_names = [p.name for p in schema.properties]
         fill_by_name: dict[str, float] = {}
+        sample_failed = False
         try:
             sample = client.get_records_sample(schema.object_type, limit=sample_size, properties=prop_names)
         except (PortalScopeError, PortalAPIError) as exc:
-            warnings.append(f"{schema.label}: could not sample records to compute Fill % ({exc}) — shown as 0%.")
+            warnings.append(
+                f"{schema.label}: could not sample records to compute Fill % ({exc}). Its custom properties "
+                "are rated Review, not Remove candidate, until the audit is re-run with record-read access."
+            )
             sample = []
+            sample_failed = True
         if sample:
             for name in prop_names:
                 populated = sum(1 for r in sample if (r.get("properties") or {}).get(name))
@@ -216,7 +243,12 @@ def run_property_audit(client: PortalReader, snapshot: PortalSnapshot, rules: Ru
             is_custom = not prop.hubspot_defined
             fill_pct = fill_by_name.get(prop.name, 0.0)
             uses = uses_by_name.get(prop.name, 0)
-            rating, assessment = _rate_property(is_custom, fill_pct, uses)
+            if sample_failed and is_custom:
+                # Without a sample, 0% would read as "empty" and push every
+                # unreferenced custom property to Remove candidate.
+                rating, assessment = RATING_REVIEW, "Custom · Fill % unknown (records couldn't be sampled) — check manually."
+            else:
+                rating, assessment = _rate_property(is_custom, fill_pct, uses)
             object_rows.append(
                 PropertyAuditRow(
                     object_label=schema.label,

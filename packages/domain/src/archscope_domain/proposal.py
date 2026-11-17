@@ -32,7 +32,7 @@ Boilerplate that rarely changes between deals (company overview,
 methodology, change-control, acceptance, payment and expense terms) ships
 as SonaMation defaults below; per-deal content (requirements, scope,
 pricing) starts blank or is imported from the Requirements Document /
-Joint Evaluation Plan pages. Kept Streamlit-free so it's unit-testable.
+Joint Evaluation Plan pages. Framework-free so it's unit-testable.
 """
 
 from __future__ import annotations

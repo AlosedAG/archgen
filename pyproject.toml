@@ -2,23 +2,20 @@
 #
 #   packages/domain        archscope_domain        pure business logic (no I/O, no frameworks)
 #   packages/integrations  archscope_integrations  adapters for the domain's ports (HubSpot, read-only)
-#   apps/api               archscope_api           FastAPI service
-#   (repo root)            legacy Streamlit app — Home.py, app_pages/, core/ — retired once apps/web ships
+#   apps/api               archscope_api           FastAPI service (deployed on Render, database on Neon)
+#   apps/web               (npm, not uv)           Next.js web app — see apps/web/package.json
 #
 # Local setup:  uv sync --all-packages   (or: pip install -e packages/domain -e packages/integrations -e apps/api)
 
 [project]
 name = "architecturescope"
 version = "0.4.0"
-description = "HubSpot implementation toolkit for solutions architects (workspace root + legacy Streamlit app)."
+description = "HubSpot implementation toolkit for solutions architects (Python workspace root)."
 requires-python = ">=3.11"
 dependencies = [
     "archscope-domain",
     "archscope-integrations",
-    "streamlit>=1.50",
-    "Authlib>=1.3.2",
-    "python-dotenv>=1.0.0",
-    "anthropic>=0.104",
+    "archscope-api",
 ]
 
 [dependency-groups]
@@ -42,11 +39,12 @@ members = ["packages/domain", "packages/integrations", "apps/api"]
 [tool.uv.sources]
 archscope-domain = { workspace = true }
 archscope-integrations = { workspace = true }
+archscope-api = { workspace = true }
 
 # ---- pytest ---------------------------------------------------------------
 
 [tool.pytest.ini_options]
-testpaths = ["packages/domain/tests", "packages/integrations/tests", "apps/api/tests", "tests"]
+testpaths = ["packages/domain/tests", "packages/integrations/tests", "apps/api/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
@@ -54,8 +52,8 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 130
-# 3.11 is the floor everywhere: the Streamlit deployment (Community Cloud)
-# may run 3.11, and it installs this workspace from uv.lock.
+# 3.11 is the supported floor (CI tests 3.11-3.13); the production image
+# (Dockerfile) runs 3.12.
 target-version = "py311"
 extend-exclude = ["**/alembic/versions"]
 
@@ -87,7 +85,7 @@ packages = ["archscope_domain", "archscope_integrations", "archscope_api"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["hubspot.*", "fpdf.*", "docx.*", "openpyxl.*", "pypdf.*", "matplotlib.*", "pandas.*"]
+module = ["hubspot.*", "fpdf.*", "docx.*", "openpyxl.*", "pypdf.*", "matplotlib.*"]
 ignore_missing_imports = true
 
 # ---- import-linter: architecture rules, enforced in CI -----------------------
@@ -103,7 +101,6 @@ source_modules = ["archscope_domain"]
 forbidden_modules = [
     "archscope_integrations",
     "archscope_api",
-    "streamlit",
     "fastapi",
     "starlette",
     "sqlalchemy",
@@ -119,7 +116,7 @@ forbidden_modules = [
 name = "Integrations depend only on the domain, never on the API"
 type = "forbidden"
 source_modules = ["archscope_integrations"]
-forbidden_modules = ["archscope_api", "streamlit", "fastapi"]
+forbidden_modules = ["archscope_api", "fastapi"]
 
 [[tool.importlinter.contracts]]
 name = "API layering: routers map HTTP <-> domain; services never see HTTP schemas; persistence is the bottom"

@@ -1,9 +1,8 @@
 """Module 4 — Executive Report (read-only, no API calls of its own).
 
 Takes a pulled ``PortalSnapshot`` (Module 3) and, if available, the
-``list[Finding]`` from an audit run (Module 2) — both already sitting in
-``st.session_state`` by the time a user opens this page — and turns them
-into a plain-language report: what the portal has, how it's structured, and
+``list[Finding]`` from an audit run (Module 2) — both saved on the project by
+the Portal Auditor page — and turns them into a plain-language report: what the portal has, how it's structured, and
 what's worth fixing.
 
 Two audiences, two ``.docx`` exports:

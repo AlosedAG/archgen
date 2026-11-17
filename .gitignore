@@ -1,9 +1,5 @@
 # Secrets
 .env
-.streamlit/secrets.toml
-
-# Generated user data
-project_library/
 
 # Python
 __pycache__/

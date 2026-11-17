@@ -1,5 +1,5 @@
-"""Golden parity: every domain output, pinned to what the Streamlit-era
-code produced before the platform rebuild moved it.
+"""Golden parity: every domain output, pinned to reviewed outputs so any
+change to what a user downloads shows up as a fixture diff.
 
 Each case runs a domain entry point on fixed inputs and compares a
 normalized, JSON-serializable view of the result with

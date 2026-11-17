@@ -3,7 +3,6 @@
 # Secrets and local data must never leave your computer.
 .env
 .env.*
-.streamlit/secrets.toml
 var/
 .git/
 .venv/
@@ -14,18 +13,10 @@ var/
 .import_linter_cache/
 .claude/
 apps/web/
-app_pages/
-core/
-tests/
-docs/
 examples/
 sample_inputs/
-Home.py
-requirements.txt
-test_results.txt
 *.pdf
 *.pptx
-project_library/
 **/var/
 *.db
 *.sqlite

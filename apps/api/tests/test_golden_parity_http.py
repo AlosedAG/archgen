@@ -1,5 +1,5 @@
 """Golden parity over HTTP: for inputs identical to the golden harness's,
-the API returns exactly what the Streamlit-era code produced."""
+the API returns exactly the pinned domain outputs."""
 
 from __future__ import annotations
 

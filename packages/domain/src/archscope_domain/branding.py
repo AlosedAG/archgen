@@ -1,5 +1,5 @@
-"""Brand palette shared by every renderer (diagram, xlsx, PDF) and by the
-Streamlit theme — one source of truth, with no UI-framework dependency.
+"""Brand palette shared by every renderer (diagram, xlsx, PDF) — one source
+of truth, with no UI-framework dependency.
 
 SonaMation brand: deep purple + orange accent. The ``AUDIT_*`` colors
 match ``examples/RPG_property_audit.xlsx`` and

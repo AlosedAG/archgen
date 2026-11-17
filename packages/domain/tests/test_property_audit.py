@@ -140,6 +140,48 @@ def test_run_property_audit_records_warning_on_scope_error_but_does_not_raise():
     assert all(r.fill_pct == 0.0 for r in result.rows)
 
 
+def test_failed_sample_rates_custom_properties_review_not_remove():
+    """An API failure must not turn into "delete this" advice: with no
+    sample, 0% fill is unknown, not empty."""
+
+    class FailingClient:
+        def get_records_sample(self, object_type, limit=100, properties=None):
+            raise HubSpotScopeError("missing scope")
+
+    by_name = {r.internal_name: r for r in run_property_audit(FailingClient(), _snapshot()).rows}
+    assert by_name["dead_prop"].rating == RATING_REVIEW
+    assert "unknown" in by_name["dead_prop"].assessment
+    assert by_name["email"].rating == RATING_KEEP  # native stays Keep
+    assert all(r.rating != RATING_REMOVE for r in by_name.values())
+
+
+def test_uses_counts_references_nested_inside_if_then_branches():
+    """HubSpot keeps a branch's actions and conditions inside the branch
+    action; a property only used there is still in use."""
+    snapshot = _snapshot()
+    snapshot.workflows = [
+        PortalWorkflow(
+            workflow_id="2",
+            name="Contact | Branch on lifecycle",
+            enabled=True,
+            object_type="CONTACT",
+            actions=[
+                {
+                    "type": "BRANCH",
+                    "filters": [[{"property": "dead_prop", "operator": "IS_NOT_EMPTY"}]],
+                    "acceptActions": [{"type": "SET_CONTACT_PROPERTY", "propertyName": "referenced_prop"}],
+                    "rejectActions": [{"type": "DELAY", "delayMillis": 3600000}],
+                }
+            ],
+        )
+    ]
+    client = FakeHubSpotClient({"email": 1.0, "dead_prop": 0.0, "referenced_prop": 0.1})
+    by_name = {r.internal_name: r for r in run_property_audit(client, snapshot).rows}
+    assert by_name["dead_prop"].uses == 1  # branch condition
+    assert by_name["referenced_prop"].uses == 1  # action inside the branch
+    assert by_name["dead_prop"].rating == RATING_REVIEW  # referenced, so not a Remove candidate
+
+
 # ---- exporters ---------------------------------------------------------------
 
 

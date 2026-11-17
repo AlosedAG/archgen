@@ -1,7 +1,6 @@
 /**
  * The structured documents rendered by TableDocumentPage: their fields,
- * tables, columns, starting rows and export layout — matching the
- * Streamlit pages they replace (same sections, columns and options).
+ * tables, columns, starting rows and export layout.
  */
 
 import { cleanRows, type Column } from "@/components/project/EditableTable";

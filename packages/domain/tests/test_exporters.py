@@ -1,13 +1,11 @@
 import csv
 import io
 
-import numpy as np
 import openpyxl
-import pandas as pd
 from docx import Document
 from pypdf import PdfReader
 
-from archscope_domain.exporters import clean_rows, sections_to_csv, sections_to_docx, sections_to_pdf, sections_to_xlsx
+from archscope_domain.exporters import sections_to_csv, sections_to_docx, sections_to_pdf, sections_to_xlsx
 
 SECTIONS = [
     ("Customer Requirements", [{"Requirement": "Sync contacts nightly"}, {"Requirement": "Log SMS replies"}]),
@@ -89,27 +87,6 @@ def test_sections_to_pdf_survives_unicode_punctuation_used_elsewhere_in_the_app(
     reader = PdfReader(io.BytesIO(data))
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert "Acme Corp" in text
-
-
-def test_clean_rows_drops_blank_trailing_rows_from_dynamic_editor():
-    df = pd.DataFrame(
-        [
-            {"Requirement": "Sync contacts nightly"},
-            {"Requirement": "  "},
-            {"Requirement": None},
-        ]
-    )
-    assert clean_rows(df) == [{"Requirement": "Sync contacts nightly"}]
-
-
-def test_clean_rows_converts_nan_and_none_to_empty_string():
-    df = pd.DataFrame([{"Term": "SKU", "Definition": np.nan}, {"Term": None, "Definition": None}])
-    assert clean_rows(df, required_columns=["Term"]) == [{"Term": "SKU", "Definition": ""}]
-
-
-def test_clean_rows_keeps_row_when_any_required_column_has_content():
-    df = pd.DataFrame([{"Type": "Risk", "Description": ""}])
-    assert clean_rows(df, required_columns=["Type", "Description"]) == [{"Type": "Risk", "Description": ""}]
 
 
 def test_markdown_document_exports_round_trip():
