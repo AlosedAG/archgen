@@ -61,7 +61,7 @@ export function JumpSearch() {
   const results = useMemo<Result[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    const pages = searchablePages(me.is_admin).map(({ section, item }) => ({
+    const pages = searchablePages(me).map(({ section, item }) => ({
       key: `page:${section.id}:${item.label}`,
       label: item.label,
       detail: item.soon ? `${section.label} · Soon` : section.label,
@@ -74,7 +74,7 @@ export function JumpSearch() {
       href: `/projects/${p.id}/discovery`,
     }));
     return [...pages, ...found].filter((r) => `${r.label} ${r.detail}`.toLowerCase().includes(q)).slice(0, MAX_RESULTS);
-  }, [query, projects, projectId, me.is_admin]);
+  }, [query, projects, projectId, me]);
 
   const go = (result: Result | undefined) => {
     if (!result) return;

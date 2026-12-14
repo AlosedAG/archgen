@@ -38,7 +38,7 @@ router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 CHECK_EMAIL = "If that address can receive email, a 6-digit code is on its way. It expires in 15 minutes."
 
 
-def _me(principal: Principal) -> Me:
+def _me(principal: Principal, settings: Settings) -> Me:
     return Me(
         user_id=principal.user_id,
         email=principal.email,
@@ -47,6 +47,7 @@ def _me(principal: Principal) -> Me:
         workspace_name=principal.workspace_name,
         role=principal.role,
         is_admin=principal.is_admin,
+        can_manage_users=principal.email.lower() in settings.user_admin_emails,
     )
 
 
@@ -87,7 +88,7 @@ def sign_in(body: SignInRequest, request: Request, response: Response, db: DbDep
         db, body.email, body.password, session_days=settings.session_days, user_agent=request.headers.get("user-agent", "")
     )
     _set_session(response, settings, token)
-    return _me(principal)
+    return _me(principal, settings)
 
 
 @router.post("/sign-out", status_code=204, summary="Sign out of this browser")
@@ -99,8 +100,8 @@ def sign_out(request: Request, db: DbDep, settings: SettingsDep) -> Response:
 
 
 @router.get("/me", response_model=Me, summary="The signed-in user")
-def me(principal: PrincipalDep) -> Me:
-    return _me(principal)
+def me(principal: PrincipalDep, settings: SettingsDep) -> Me:
+    return _me(principal, settings)
 
 
 # ---- Your account (profile page) -------------------------------------------------
@@ -181,7 +182,7 @@ def verify(
         user_agent=request.headers.get("user-agent", ""),
     )
     _set_session(response, settings, token)
-    return _me(principal)
+    return _me(principal, settings)
 
 
 # ---- Password reset -------------------------------------------------------------------
@@ -207,4 +208,4 @@ def password_reset_confirm(
         user_agent=request.headers.get("user-agent", ""),
     )
     _set_session(response, settings, token)
-    return _me(principal)
+    return _me(principal, settings)

@@ -25,6 +25,7 @@ class Me(ApiModel):
     workspace_name: str
     role: str
     is_admin: bool
+    can_manage_users: bool = Field(False, description="May open the Users page (ARCHSCOPE_USER_ADMINS).")
 
 
 class AuthConfig(ApiModel):

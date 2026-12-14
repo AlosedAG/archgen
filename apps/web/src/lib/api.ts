@@ -38,6 +38,11 @@ export type HubSpotProperty = Schemas["HubSpotProperty"];
 export type HubSpotOwner = Schemas["HubSpotOwner"];
 export type PushRequest = Schemas["PushRequest"];
 export type PushResponse = Schemas["PushResponse"];
+export type ManagedUser = Schemas["ManagedUser"];
+export type WorkspaceSummary = Schemas["WorkspaceSummary"];
+export type UserCreate = Schemas["UserCreate"];
+export type UserCreated = Schemas["UserCreated"];
+export type Role = Schemas["MembershipSet"]["role"];
 
 const V1 = "/api/v1";
 
@@ -267,6 +272,19 @@ export const listHubSpotProperties = (objectType: string) =>
 export const listHubSpotOwners = () => json<HubSpotOwner[]>("/hubspot/owners");
 export const pushToHubSpot = (objectType: string, body: PushRequest) =>
   post<PushResponse>(`/hubspot/objects/${encodeURIComponent(objectType)}/push`, body);
+
+// ---- Users (the app's user administrators only) -----------------------------------------
+
+export const listUsers = () => json<ManagedUser[]>("/users");
+export const listAllWorkspaces = () => json<WorkspaceSummary[]>("/users/workspaces");
+export const addUser = (body: UserCreate) => post<UserCreated>("/users", body);
+export const updateUser = (id: string, patch: { name?: string; is_active?: boolean }) =>
+  json<ManagedUser>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+export const setUserWorkspace = (id: string, workspaceId: string, role: Role) =>
+  json<ManagedUser>(`/users/${id}/workspaces/${workspaceId}`, { method: "PUT", body: JSON.stringify({ role }) });
+export const removeUserWorkspace = (id: string, workspaceId: string) =>
+  json<ManagedUser>(`/users/${id}/workspaces/${workspaceId}`, { method: "DELETE" });
+export const resetUserPassword = (id: string) => post<{ temporary_password: string }>(`/users/${id}/reset-password`, {});
 
 // ---- Hubzy, the assistant -------------------------------------------------------
 

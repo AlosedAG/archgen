@@ -18,6 +18,7 @@ from . import (
     proposals,
     sow_qa,
     stage_planner,
+    users,
     workspace,
 )
 
@@ -37,6 +38,7 @@ _MODULES = (
     industry_templates,
     hubzy,
     hubspot,
+    users,
 )
 for _module in _MODULES:
     api_router.include_router(_module.router)

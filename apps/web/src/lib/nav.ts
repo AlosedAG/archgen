@@ -11,8 +11,23 @@
 
 import type { NavIconName } from "@/components/NavIcons";
 
-/** `adminOnly` items are hidden from members who aren't workspace owners or admins. */
-export type NavItem = { label: string; icon: NavIconName; page?: string; href?: string; soon?: string; adminOnly?: boolean };
+/**
+ * `adminOnly` items are hidden from members who aren't workspace owners or admins;
+ * `usersOnly` items from everyone but the app's user administrators (ARCHSCOPE_USER_ADMINS).
+ */
+export type NavItem = {
+  label: string;
+  icon: NavIconName;
+  page?: string;
+  href?: string;
+  soon?: string;
+  adminOnly?: boolean;
+  usersOnly?: boolean;
+};
+
+/** May this person see ``item``? */
+export const canSee = (item: NavItem, me: { is_admin: boolean; can_manage_users?: boolean }) =>
+  (me.is_admin || !item.adminOnly) && (Boolean(me.can_manage_users) || !item.usersOnly);
 export type NavGroup = { label: string; items: NavItem[] };
 export type NavSection = {
   id: string;
@@ -185,6 +200,7 @@ export const HELP: NavSection = {
         { label: "User Guide", icon: "book", href: "/guide" },
         { label: "Send Feedback", icon: "chat", href: "#feedback" },
         { label: "Setup & API Keys", icon: "key", href: "/settings" },
+        { label: "Users", icon: "userplus", href: "/settings/users", usersOnly: true },
         { label: "Hubzy Answers", icon: "chat", href: "/settings/hubzy", adminOnly: true },
         { label: "SOW Clause Library", icon: "sign", href: "/settings/clauses", adminOnly: true },
       ],
@@ -223,10 +239,10 @@ export function locate(pathname: string, projectId: string | null): { section: N
 }
 
 /** Every navigable page, for the search. */
-export function searchablePages(isAdmin: boolean): { section: NavSection; item: NavItem }[] {
+export function searchablePages(me: { is_admin: boolean; can_manage_users?: boolean }): { section: NavSection; item: NavItem }[] {
   return ALL.flatMap((section) =>
     itemsOf(section)
-      .filter((item) => !item.href?.startsWith("#") && (isAdmin || !item.adminOnly))
+      .filter((item) => !item.href?.startsWith("#") && canSee(item, me))
       .map((item) => ({ section, item })),
   );
 }

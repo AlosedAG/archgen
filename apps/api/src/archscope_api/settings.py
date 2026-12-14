@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     # Only these email domains may create an account themselves
     # (comma-separated, e.g. "sonamation.com"); empty = any domain.
     signup_allowed_domains: str = ""
+    # Who may add and manage users in every workspace from the Users page
+    # (comma-separated emails). Empty: nobody; the CLI still works.
+    user_admins: str = ""
     # Outgoing email (verification codes). The legacy app's FEEDBACK_SMTP_*
     # variables are accepted too. Without SMTP, local/test environments write
     # emails to `outbox_dir` (and log the code); elsewhere sign-up is off.
@@ -81,6 +84,10 @@ class Settings(BaseSettings):
     @property
     def signup_domains_allowed(self) -> list[str]:
         return [d.strip().lower().lstrip("@") for d in self.signup_allowed_domains.split(",") if d.strip()]
+
+    @property
+    def user_admin_emails(self) -> set[str]:
+        return {e.strip().lower() for e in self.user_admins.split(",") if e.strip()}
 
     @property
     def docs_enabled(self) -> bool:

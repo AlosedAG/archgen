@@ -14,7 +14,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { GUIDE } from "@/lib/guide";
-import { HELP, NAV, hrefFor, isCurrent, locate, type NavSection } from "@/lib/nav";
+import { HELP, NAV, canSee, hrefFor, isCurrent, locate, type NavSection } from "@/lib/nav";
 
 import { useAppSession } from "./AppSession";
 import { openFeedback } from "./FeedbackWidget";
@@ -132,7 +132,7 @@ export function Rail() {
           {section.groups.map((group) => (
             <div key={group.label || "items"} className="fly-section">
               {group.label && <div className="fly-group">{group.label}</div>}
-              {group.items.filter((item) => me.is_admin || !item.adminOnly).map((item) => {
+              {group.items.filter((item) => canSee(item, me)).map((item) => {
                 const content = (
                   <>
                     <NavIcon name={item.icon} size={17} />

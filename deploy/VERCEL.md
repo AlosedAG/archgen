@@ -25,6 +25,7 @@ first-party. Both run in Vercel's `iad1` region, next to the database.
 - `ARCHSCOPE_BLOB_STORE` = `database` (functions have no lasting disk)
 - `ARCHSCOPE_SIGNUP_ALLOWED_DOMAINS` = `sonamation.com`
 - `ARCHSCOPE_WEB_URL` = `https://archscope-web.vercel.app`
+- `ARCHSCOPE_USER_ADMINS` = `aylin.altamiranog@gmail.com,aylin@sonamation.com` (who may open the Users page and add people)
 - Optional: `ARCHSCOPE_SMTP_*` / `ARCHSCOPE_MAIL_FROM` (sign-up and password
   reset emails; both are off without them), `GEMINI_API_KEY` /
   `ANTHROPIC_API_KEY` (or add them on the app's Setup page).
