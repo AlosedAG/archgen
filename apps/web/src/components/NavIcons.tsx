@@ -45,6 +45,16 @@ const ICONS = {
       <path d="m13.5 4-3 16" />
     </>
   ),
+  // HubSpot's sprocket: a hub with three spokes, each ending in a node.
+  hubspot: (
+    <>
+      <circle cx="14.5" cy="14.5" r="4.2" />
+      <path d="M14.5 10.3V6.4M11.3 11.6 7.2 8.2M11.6 17.6l-3.2 2.6" />
+      <circle cx="14.5" cy="4.6" r="1.8" />
+      <circle cx="5.8" cy="7" r="1.8" />
+      <circle cx="7.2" cy="21" r="1.2" />
+    </>
+  ),
   help: (
     <>
       <circle cx="12" cy="12" r="9" />

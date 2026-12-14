@@ -16,10 +16,14 @@ from .auth import Principal
 from .errors import Forbidden, NotFound
 
 HUBSPOT_TOKEN = "hubspot_token"
+# A second private app token with write scopes, used only to push records
+# from the HubSpot page and Data Migration. The audit token above stays read-only.
+HUBSPOT_PUSH_TOKEN = "hubspot_push_token"
 ANTHROPIC_KEY = "anthropic_api_key"
 GEMINI_KEY = "gemini_api_key"
 SECRET_NAMES = {
     HUBSPOT_TOKEN: "HubSpot private app token",
+    HUBSPOT_PUSH_TOKEN: "HubSpot push token (write access)",
     GEMINI_KEY: "Gemini API key",
     ANTHROPIC_KEY: "Anthropic API key",
 }

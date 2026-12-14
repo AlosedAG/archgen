@@ -33,6 +33,11 @@ export type ProjectInsight = Schemas["ProjectInsight"];
 export type ProjectDashboard = Schemas["ProjectDashboard"];
 export type HubzyTopic = Schemas["HubzyTopic"];
 export type HubzyTopicIn = Schemas["HubzyTopicIn"];
+export type HubSpotConnection = Schemas["HubSpotConnection"];
+export type HubSpotProperty = Schemas["HubSpotProperty"];
+export type HubSpotOwner = Schemas["HubSpotOwner"];
+export type PushRequest = Schemas["PushRequest"];
+export type PushResponse = Schemas["PushResponse"];
 
 const V1 = "/api/v1";
 
@@ -253,6 +258,15 @@ export const setSecret = (name: string, value: string) =>
 export async function deleteSecret(name: string): Promise<void> {
   await request(`/workspace/secrets/${name}`, { method: "DELETE" });
 }
+
+// ---- HubSpot push (the HubSpot page, Data Migration) -------------------------------------
+
+export const getHubSpotConnection = () => json<HubSpotConnection>("/hubspot/connection");
+export const listHubSpotProperties = (objectType: string) =>
+  json<HubSpotProperty[]>(`/hubspot/objects/${encodeURIComponent(objectType)}/properties`);
+export const listHubSpotOwners = () => json<HubSpotOwner[]>("/hubspot/owners");
+export const pushToHubSpot = (objectType: string, body: PushRequest) =>
+  post<PushResponse>(`/hubspot/objects/${encodeURIComponent(objectType)}/push`, body);
 
 // ---- Hubzy, the assistant -------------------------------------------------------
 

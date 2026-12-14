@@ -29,6 +29,7 @@ MODULES = (
     "sow_qa",  # SOW QA: the Statement of Work prototype for the marketplace app
     "test_cases",
     "tasks",  # the internal task tracker (Tasks & progress)
+    "hubspot",  # the HubSpot page: field mappings and the HubSpot ids of records pushed
     "schedule",  # the Schedule Planner: meeting plan settings and meetings
 )
 # Portal snapshots of large HubSpot accounts run to several MB.

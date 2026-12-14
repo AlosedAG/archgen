@@ -606,6 +606,28 @@
         "title": "AssistContext",
         "type": "object"
       },
+      "AssociateTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "object_type": {
+            "pattern": "^[a-z0-9_\\-]{1,64}$",
+            "title": "Object Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_type",
+          "id"
+        ],
+        "title": "AssociateTarget",
+        "type": "object"
+      },
       "AssociationDef": {
         "additionalProperties": false,
         "properties": {
@@ -2623,6 +2645,163 @@
           }
         },
         "title": "HubRow",
+        "type": "object"
+      },
+      "HubSpotConnection": {
+        "additionalProperties": false,
+        "description": "Whether a push token is stored and, if so, which portal it reaches.",
+        "properties": {
+          "account_type": {
+            "default": "",
+            "title": "Account Type",
+            "type": "string"
+          },
+          "connected": {
+            "description": "A push token is stored.",
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "currency": {
+            "default": "",
+            "title": "Currency",
+            "type": "string"
+          },
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "hint": {
+            "default": "",
+            "description": "Last 4 characters of the stored push token.",
+            "title": "Hint",
+            "type": "string"
+          },
+          "ok": {
+            "default": false,
+            "description": "HubSpot accepted the push token just now.",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "portal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal Id"
+          },
+          "read_connected": {
+            "default": false,
+            "description": "The read-only audit token is stored.",
+            "title": "Read Connected",
+            "type": "boolean"
+          },
+          "time_zone": {
+            "default": "",
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "ui_domain": {
+            "default": "",
+            "description": "e.g. \"app.hubspot.com\" or \"app-eu1.hubspot.com\", for record links.",
+            "title": "Ui Domain",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connected"
+        ],
+        "title": "HubSpotConnection",
+        "type": "object"
+      },
+      "HubSpotOwner": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "default": "",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "HubSpotOwner",
+        "type": "object"
+      },
+      "HubSpotProperty": {
+        "additionalProperties": false,
+        "description": "A property records can be written to.",
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "field_type": {
+            "description": "text, textarea, number, date, select, radio, checkbox, booleancheckbox…",
+            "title": "Field Type",
+            "type": "string"
+          },
+          "group": {
+            "default": "",
+            "title": "Group",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "Internal name, used when writing.",
+            "title": "Name",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/PropertyOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "required_on_create": {
+            "default": false,
+            "description": "HubSpot rejects a new record without it.",
+            "title": "Required On Create",
+            "type": "boolean"
+          },
+          "type": {
+            "description": "string, number, date, datetime, enumeration, bool, phone_number…",
+            "title": "Type",
+            "type": "string"
+          },
+          "unique": {
+            "default": false,
+            "description": "Values are unique, so records can be matched (upserted) on it.",
+            "title": "Unique",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "type",
+          "field_type"
+        ],
+        "title": "HubSpotProperty",
         "type": "object"
       },
       "HubzyTopic": {
@@ -5166,6 +5345,25 @@
         "title": "PropertyDef",
         "type": "object"
       },
+      "PropertyOption": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "PropertyOption",
+        "type": "object"
+      },
       "ProposalAnalysis": {
         "additionalProperties": false,
         "description": "Everything the builder shows alongside the document, in one round trip.",
@@ -5816,6 +6014,164 @@
           }
         },
         "title": "Purchased",
+        "type": "object"
+      },
+      "PushRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HubSpot id of the record to update instead of creating one.",
+            "title": "Id"
+          },
+          "properties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Properties",
+            "type": "object"
+          },
+          "ref": {
+            "description": "Your id for this record; echoed in the result.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "title": "PushRecord",
+        "type": "object"
+      },
+      "PushRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "associate": {
+            "description": "Records every pushed record is linked to (e.g. the client's company).",
+            "items": {
+              "$ref": "#/components/schemas/AssociateTarget"
+            },
+            "maxItems": 10,
+            "title": "Associate",
+            "type": "array"
+          },
+          "id_property": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Match existing records on this unique property (e.g. email) and update them instead of creating duplicates.",
+            "title": "Id Property"
+          },
+          "records": {
+            "description": "At most 100 per call: send larger sets in chunks.",
+            "items": {
+              "$ref": "#/components/schemas/PushRecord"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "title": "PushRequest",
+        "type": "object"
+      },
+      "PushResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "association_errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Association Errors",
+            "type": "array"
+          },
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PushResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "results",
+          "created",
+          "updated",
+          "failed"
+        ],
+        "title": "PushResponse",
+        "type": "object"
+      },
+      "PushResult": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "created",
+              "updated",
+              "failed"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "action"
+        ],
+        "title": "PushResult",
         "type": "object"
       },
       "Question": {
@@ -10231,6 +10587,178 @@
         "summary": "Send a bug report, idea or question to the app owner",
         "tags": [
           "feedback"
+        ]
+      }
+    },
+    "/api/v1/hubspot/connection": {
+      "get": {
+        "operationId": "hubspot_get_connection",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubSpotConnection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Is a push token stored, and which portal does it reach?",
+        "tags": [
+          "hubspot"
+        ]
+      }
+    },
+    "/api/v1/hubspot/objects/{object_type}/properties": {
+      "get": {
+        "description": "Read-only, computed and hidden properties are left out. Uses the push\ntoken, or the audit's read-only token when no push token is stored.",
+        "operationId": "hubspot_list_properties",
+        "parameters": [
+          {
+            "description": "contacts, companies, deals, tickets, tasks, meetings…",
+            "in": "path",
+            "name": "object_type",
+            "required": true,
+            "schema": {
+              "description": "contacts, companies, deals, tickets, tasks, meetings…",
+              "pattern": "^[a-z0-9_\\-]{1,64}$",
+              "title": "Object Type",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HubSpotProperty"
+                  },
+                  "title": "Response Hubspot List Properties",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "The properties records of this object can be written to",
+        "tags": [
+          "hubspot"
+        ]
+      }
+    },
+    "/api/v1/hubspot/objects/{object_type}/push": {
+      "post": {
+        "description": "Records with an ``id`` are updated; with ``id_property`` they're matched\non that unique property; the rest are created. One record HubSpot\nrejects doesn't stop the others: each result says what happened.",
+        "operationId": "hubspot_push_records",
+        "parameters": [
+          {
+            "description": "contacts, companies, deals, tickets, tasks, meetings…",
+            "in": "path",
+            "name": "object_type",
+            "required": true,
+            "schema": {
+              "description": "contacts, companies, deals, tickets, tasks, meetings…",
+              "pattern": "^[a-z0-9_\\-]{1,64}$",
+              "title": "Object Type",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Create or update up to 100 records",
+        "tags": [
+          "hubspot"
+        ]
+      }
+    },
+    "/api/v1/hubspot/owners": {
+      "get": {
+        "operationId": "hubspot_list_owners",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HubSpotOwner"
+                  },
+                  "title": "Response Hubspot List Owners",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "The portal's users records can be assigned to",
+        "tags": [
+          "hubspot"
         ]
       }
     },

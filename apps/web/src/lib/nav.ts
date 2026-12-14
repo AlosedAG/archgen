@@ -93,6 +93,21 @@ export const NAV: NavSection[] = [
     ],
   },
   {
+    id: "hubspot",
+    label: "HubSpot",
+    icon: "hubspot",
+    scoped: true,
+    groups: [
+      {
+        label: "",
+        items: [
+          { label: "HubSpot", icon: "hubspot", page: "hubspot" },
+          { label: "Data Migration", icon: "upload", href: "/tools/data-migration" },
+        ],
+      },
+    ],
+  },
+  {
     id: "data",
     label: "Data",
     icon: "database",

@@ -236,7 +236,8 @@ export function findItems(table: Table, specs: ColumnSpec[], options: CleanOptio
     });
     const values = [...rowsOf.keys()];
     const header = (spec.name || table.headers[col] || "").toLowerCase();
-    const format = spec.format;
+    // A radio select is checked like a dropdown: one allowed option per value.
+    const format = spec.format === "radio" ? "dropdown" : spec.format;
     const order = options.dateOrder === "auto" ? detectDateOrder(values) : options.dateOrder;
     const base = new Map(values.map((v) => [v, cleanValue(format, v, spec, options, order)]));
     const found = new Map<string, Finding>(values.map((v) => [v, { kinds: [], issues: [], value: base.get(v)!.value }]));

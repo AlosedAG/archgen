@@ -626,6 +626,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hubspot/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is a push token stored, and which portal does it reach? */
+        get: operations["hubspot_get_connection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hubspot/objects/{object_type}/properties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The properties records of this object can be written to
+         * @description Read-only, computed and hidden properties are left out. Uses the push
+         *     token, or the audit's read-only token when no push token is stored.
+         */
+        get: operations["hubspot_list_properties"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hubspot/objects/{object_type}/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create or update up to 100 records
+         * @description Records with an ``id`` are updated; with ``id_property`` they're matched
+         *     on that unique property; the rest are created. One record HubSpot
+         *     rejects doesn't stop the others: each result says what happened.
+         */
+        post: operations["hubspot_push_records"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hubspot/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The portal's users records can be assigned to */
+        get: operations["hubspot_list_owners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hubzy/topics": {
         parameters: {
             query?: never;
@@ -1782,6 +1859,13 @@ export interface components {
              */
             stage_planner?: components["schemas"]["PlannedStage"][];
         };
+        /** AssociateTarget */
+        AssociateTarget: {
+            /** Id */
+            id: string;
+            /** Object Type */
+            object_type: string;
+        };
         /** AssociationDef */
         AssociationDef: {
             /**
@@ -2840,6 +2924,125 @@ export interface components {
              * @default
              */
             tier: string;
+        };
+        /**
+         * HubSpotConnection
+         * @description Whether a push token is stored and, if so, which portal it reaches.
+         */
+        HubSpotConnection: {
+            /**
+             * Account Type
+             * @default
+             */
+            account_type: string;
+            /**
+             * Connected
+             * @description A push token is stored.
+             */
+            connected: boolean;
+            /**
+             * Currency
+             * @default
+             */
+            currency: string;
+            /**
+             * Error
+             * @default
+             */
+            error: string;
+            /**
+             * Hint
+             * @description Last 4 characters of the stored push token.
+             * @default
+             */
+            hint: string;
+            /**
+             * Ok
+             * @description HubSpot accepted the push token just now.
+             * @default false
+             */
+            ok: boolean;
+            /** Portal Id */
+            portal_id?: number | null;
+            /**
+             * Read Connected
+             * @description The read-only audit token is stored.
+             * @default false
+             */
+            read_connected: boolean;
+            /**
+             * Time Zone
+             * @default
+             */
+            time_zone: string;
+            /**
+             * Ui Domain
+             * @description e.g. "app.hubspot.com" or "app-eu1.hubspot.com", for record links.
+             * @default
+             */
+            ui_domain: string;
+        };
+        /** HubSpotOwner */
+        HubSpotOwner: {
+            /**
+             * Email
+             * @default
+             */
+            email: string;
+            /** Id */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+        };
+        /**
+         * HubSpotProperty
+         * @description A property records can be written to.
+         */
+        HubSpotProperty: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Field Type
+             * @description text, textarea, number, date, select, radio, checkbox, booleancheckbox…
+             */
+            field_type: string;
+            /**
+             * Group
+             * @default
+             */
+            group: string;
+            /** Label */
+            label: string;
+            /**
+             * Name
+             * @description Internal name, used when writing.
+             */
+            name: string;
+            /** Options */
+            options?: components["schemas"]["PropertyOption"][];
+            /**
+             * Required On Create
+             * @description HubSpot rejects a new record without it.
+             * @default false
+             */
+            required_on_create: boolean;
+            /**
+             * Type
+             * @description string, number, date, datetime, enumeration, bool, phone_number…
+             */
+            type: string;
+            /**
+             * Unique
+             * @description Values are unique, so records can be matched (upserted) on it.
+             * @default false
+             */
+            unique: boolean;
         };
         /**
          * HubzyTopic
@@ -4081,6 +4284,13 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** PropertyOption */
+        PropertyOption: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /**
          * ProposalAnalysis
          * @description Everything the builder shows alongside the document, in one round trip.
@@ -4434,6 +4644,71 @@ export interface components {
              * @default Entered by hand
              */
             source: string;
+        };
+        /** PushRecord */
+        PushRecord: {
+            /**
+             * Id
+             * @description HubSpot id of the record to update instead of creating one.
+             */
+            id?: string | null;
+            /** Properties */
+            properties?: {
+                [key: string]: string;
+            };
+            /**
+             * Ref
+             * @description Your id for this record; echoed in the result.
+             */
+            ref: string;
+        };
+        /** PushRequest */
+        PushRequest: {
+            /**
+             * Associate
+             * @description Records every pushed record is linked to (e.g. the client's company).
+             */
+            associate?: components["schemas"]["AssociateTarget"][];
+            /**
+             * Id Property
+             * @description Match existing records on this unique property (e.g. email) and update them instead of creating duplicates.
+             */
+            id_property?: string | null;
+            /**
+             * Records
+             * @description At most 100 per call: send larger sets in chunks.
+             */
+            records: components["schemas"]["PushRecord"][];
+        };
+        /** PushResponse */
+        PushResponse: {
+            /** Association Errors */
+            association_errors?: string[];
+            /** Created */
+            created: number;
+            /** Failed */
+            failed: number;
+            /** Results */
+            results: components["schemas"]["PushResult"][];
+            /** Updated */
+            updated: number;
+        };
+        /** PushResult */
+        PushResult: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "created" | "updated" | "failed";
+            /**
+             * Error
+             * @default
+             */
+            error: string;
+            /** Id */
+            id?: string | null;
+            /** Ref */
+            ref: string;
         };
         /** Question */
         Question: {
@@ -7094,6 +7369,114 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hubspot_get_connection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HubSpotConnection"];
+                };
+            };
+        };
+    };
+    hubspot_list_properties: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description contacts, companies, deals, tickets, tasks, meetings… */
+                object_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HubSpotProperty"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hubspot_push_records: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description contacts, companies, deals, tickets, tasks, meetings… */
+                object_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hubspot_list_owners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HubSpotOwner"][];
                 };
             };
         };

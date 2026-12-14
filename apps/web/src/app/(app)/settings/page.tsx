@@ -15,7 +15,9 @@ import { ApiError, deleteSecret, listSecrets, setSecret, type SecretStatus } fro
 
 const HELP: Record<string, string> = {
   hubspot_token:
-    "A HubSpot private app token with read-only scopes. The Hub Zone only reads from HubSpot — it never creates, edits or deletes anything.",
+    "A HubSpot private app token with read-only scopes, for the audit and documentation pages. They only read from HubSpot: never create, edit or delete anything.",
+  hubspot_push_token:
+    "A second private app token with write scopes, used only when someone pushes records from a project's HubSpot page or from Data Migration. Set it up on the HubSpot page, which lists the scopes it needs.",
   gemini_api_key:
     "Google Gemini key for AI drafting (business analysis, client explainer) — free from aistudio.google.com/apikey. When set, drafting uses Gemini instead of Claude.",
   anthropic_api_key: "Claude key for AI drafting, used when no Gemini key is set. Starts with sk-ant-.",

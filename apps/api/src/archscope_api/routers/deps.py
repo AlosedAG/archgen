@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from archscope_domain.ports import PortalReader
 from archscope_integrations.hubspot import HubSpotClient
+from archscope_integrations.hubspot_push import HubSpotWriter
 
 from ..mail import Mailer, OutboxMailer, SmtpMailer
 from ..persistence.blobs import BlobStore, DatabaseBlobStore, LocalBlobStore
@@ -140,6 +141,52 @@ def get_portal_reader(
 
 
 PortalReaderDep = Annotated[PortalReader, Depends(get_portal_reader)]
+
+
+# Pushing records (the HubSpot page, Data Migration) uses the separate push
+# token. Looking up properties and owners for a mapping may fall back to the
+# read-only token, so mapping works before a push token is added.
+
+
+def find_hubspot_writer(principal: PrincipalDep, db: DbDep, box: SecretBoxDep) -> HubSpotWriter | None:
+    """A writer over the push token, or None when none is stored."""
+    token = workspace_secrets.reveal(db, box, principal.workspace_id, workspace_secrets.HUBSPOT_PUSH_TOKEN)
+    return HubSpotWriter(token) if token else None
+
+
+HubSpotWriterOrNoneDep = Annotated[HubSpotWriter | None, Depends(find_hubspot_writer)]
+
+
+def get_hubspot_writer(writer: HubSpotWriterOrNoneDep) -> HubSpotWriter:
+    if writer is not None:
+        return writer
+    raise ProblemError(
+        400,
+        "hubspot-push-not-connected",
+        "HubSpot push isn't connected",
+        "Add a HubSpot push token (a private app with write scopes) on the HubSpot page.",
+    )
+
+
+HubSpotWriterDep = Annotated[HubSpotWriter, Depends(get_hubspot_writer)]
+
+
+def get_hubspot_lookup(writer: HubSpotWriterOrNoneDep, principal: PrincipalDep, db: DbDep, box: SecretBoxDep) -> HubSpotWriter:
+    """For reading properties and owners: the push token, else the read-only one."""
+    if writer is not None:
+        return writer
+    token = workspace_secrets.reveal(db, box, principal.workspace_id, workspace_secrets.HUBSPOT_TOKEN)
+    if token:
+        return HubSpotWriter(token)
+    raise ProblemError(
+        400,
+        "hubspot-token-required",
+        "HubSpot isn't connected",
+        "Add a HubSpot token on the HubSpot page or under Setup & API keys.",
+    )
+
+
+HubSpotLookupDep = Annotated[HubSpotWriter, Depends(get_hubspot_lookup)]
 
 
 # ---- AI drafting -----------------------------------------------------------

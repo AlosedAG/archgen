@@ -11,7 +11,9 @@
 import { useMemo, useState } from "react";
 
 import { DataTable } from "@/components/project/DataTable";
+import { FormatSelect } from "@/components/tools/FormatSelect";
 import { Checkbox } from "@/components/ui";
+import type { FormatId } from "@/lib/data-cleaner";
 import type { Choice, Decision, ReviewItem } from "@/lib/data-review";
 
 const PAGE = 50;
@@ -40,11 +42,17 @@ export function DataReview({
   items,
   decisions,
   onDecide,
+  formats,
+  onFormat,
 }: {
   items: ReviewItem[];
   decisions: Record<string, Decision>;
   /** Decisions to set; null clears one. */
   onDecide: (changes: Record<string, Decision | null>) => void;
+  /** Each column's HubSpot format, by its position in the file. */
+  formats: FormatId[];
+  /** Change a column's format (re-checks every value in it). */
+  onFormat: (col: number, format: FormatId) => void;
 }) {
   const review = useMemo(() => items.filter((i) => i.review), [items]);
   const auto = useMemo(() => items.filter((i) => !i.review), [items]);
@@ -90,7 +98,8 @@ export function DataReview({
         <>
           <p className="t-caption">
             Each row is one value as written in the file, decided once for every row it appears on. The recommended value is used
-            unless you type your own or choose the original. Clicking a choice marks the row as checked.
+            unless you type your own or choose the original. Clicking a choice marks the row as checked. If a whole column is
+            flagged because its format is wrong (names read as numbers, say), change the format under its name.
           </p>
           <div className="dm-progress" role="progressbar" aria-label="Values checked" aria-valuemin={0} aria-valuemax={review.length} aria-valuenow={done}>
             <span style={{ width: `${(done / review.length) * 100}%` }} />
@@ -139,7 +148,7 @@ export function DataReview({
             label="Values to review"
             empty="Nothing matches these filters."
             columns={[
-              { key: "column", label: "Column", width: "minmax(120px, 0.8fr)" },
+              { key: "column", label: "Column · format", width: "minmax(170px, 1fr)" },
               { key: "found", label: "Found", width: "minmax(170px, 1.2fr)" },
               { key: "issue", label: "Issue", width: "minmax(220px, 1.7fr)" },
               { key: "rec", label: "Recommended", width: "minmax(140px, 1fr)" },
@@ -149,7 +158,17 @@ export function DataReview({
             rows={visible.slice(0, limit).map((it) => {
               const d = decisions[it.key];
               return {
-                column: <span className="dm-cell-strong">{it.column}</span>,
+                column: (
+                  <span className="dm-found">
+                    <span className="dm-cell-strong">{it.column}</span>
+                    <FormatSelect
+                      className="input dm-col-format"
+                      value={formats[it.col] ?? "text"}
+                      label={`HubSpot format of ${it.column}`}
+                      onChange={(f) => onFormat(it.col, f)}
+                    />
+                  </span>
+                ),
                 found: (
                   <span className="dm-found">
                     <span className="dm-value">{it.found}</span>

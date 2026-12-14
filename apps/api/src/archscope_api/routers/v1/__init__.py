@@ -10,6 +10,7 @@ from . import (
     discovery,
     exports,
     feedback,
+    hubspot,
     hubzy,
     industry_templates,
     portal,
@@ -35,6 +36,7 @@ _MODULES = (
     assist,
     industry_templates,
     hubzy,
+    hubspot,
 )
 for _module in _MODULES:
     api_router.include_router(_module.router)

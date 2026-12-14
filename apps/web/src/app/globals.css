@@ -6649,3 +6649,156 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- HubSpot page: connection, push sources, the field mapper ---- */
+
+.hs-portal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+}
+
+.hs-portal dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hs-portal dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hs-steps {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding-left: 20px;
+  color: var(--ink);
+}
+
+.hs-steps ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.hs-sources {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hs-source {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.hs-source[data-open="true"] {
+  border-color: var(--indigo);
+}
+
+.hs-source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hs-source-title {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 3px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.hs-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hs-source-meta .btn {
+  pointer-events: none;
+}
+
+.hs-source-body {
+  padding: 4px 16px 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.hs-sample {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-fixed {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.6fr) auto;
+  align-items: center;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.hs-fixed-add {
+  grid-template-columns: minmax(220px, 1.6fr) auto;
+}
+
+.hs-props {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.hs-props b {
+  margin-right: 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hs-problems {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+select.input[data-missing] {
+  border-color: var(--warn, #d97706);
+}
+
+.dm-col-format {
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .hs-fixed,
+  .hs-fixed-add {
+    grid-template-columns: 1fr;
+  }
+}

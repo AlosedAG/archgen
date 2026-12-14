@@ -12,18 +12,21 @@
  * the client's data is never uploaded.
  */
 
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
+import { PropertySelect, PushPanel, useHubSpotProperties } from "@/components/hubspot/PushPanel";
 import { DataTable } from "@/components/project/DataTable";
 import { DataDuplicates } from "@/components/tools/DataDuplicates";
 import { DataReview } from "@/components/tools/DataReview";
+import { FormatSelect } from "@/components/tools/FormatSelect";
 import { Stats } from "@/components/project/Stats";
 import { NavIcon } from "@/components/NavIcons";
 import { Callout, Checkbox } from "@/components/ui";
-import { downloadFile, textFile } from "@/lib/api";
+import { downloadFile, getHubSpotConnection, textFile, type HubSpotConnection, type HubSpotProperty } from "@/lib/api";
 import {
   cleanTable,
   FORMATS,
+  formatForProperty,
   parseCsv,
   sheetToTable,
   suggestFormat,
@@ -36,6 +39,7 @@ import {
 import { applyDuplicates, findDuplicates, notesColumns, suggestKeys, type DupDecision } from "@/lib/data-duplicates";
 import { buildReport, reportDocx, reportPdf } from "@/lib/data-report";
 import { findItems, overridesFor, type Decision } from "@/lib/data-review";
+import { EMPTY_MAPPING, fold, OBJECTS, pluralOf, type Mapping, type PushSource } from "@/lib/hubspot";
 
 type Loaded = { fileName: string; sheets: { name: string; table: Table }[]; sheet: number };
 
@@ -66,6 +70,18 @@ function specsFor(table: Table): ColumnSpec[] {
 
 const stem = (fileName: string) => fileName.replace(/\.[^.]+$/, "");
 
+/** A column set to fill ``p``: named as HubSpot labels it, in its format, with its dropdown options. */
+const linkTo = (p: HubSpotProperty): Partial<ColumnSpec> => ({
+  property: p.name,
+  name: p.label,
+  format: formatForProperty(p),
+  options: (p.options ?? []).map((o) => o.label).join("\n"),
+});
+
+/** The property a header names (its label or internal name, ignoring case and punctuation). */
+const propertyNamed = (header: string, properties: HubSpotProperty[]) =>
+  properties.find((p) => fold(p.label) === fold(header) || fold(p.name) === fold(header));
+
 /** Applies ``changes`` to a decisions map; null removes a decision. */
 function patch<T>(all: Record<string, T>, changes: Record<string, T | null>): Record<string, T> {
   const next = { ...all };
@@ -90,14 +106,45 @@ export function DataMigration() {
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  // HubSpot: the object the file is imported into, its properties, and the push (step 6).
+  const [hubspot, setHubspot] = useState<HubSpotConnection | null>(null);
+  const [hsObject, setHsObject] = useState("");
+  const [pushMapping, setPushMapping] = useState<Mapping | null>(null);
+  const [pushedIds, setPushedIds] = useState<Record<string, string>>({});
 
   const table = loaded?.sheets[loaded.sheet]?.table ?? null;
+  const hsReady = Boolean(hubspot?.connected || hubspot?.read_connected);
+  const { properties: hsProps, error: hsError, retry: hsRetry } = useHubSpotProperties(hsObject, hsReady && Boolean(hsObject));
+  const hsObjectInfo = OBJECTS.find((o) => o.id === hsObject);
+
+  useEffect(() => {
+    getHubSpotConnection().then(setHubspot, () => setHubspot(null));
+  }, []);
+
+  // Columns named like one of the object's properties are linked to it, once per object and sheet.
+  const matchedFor = useRef("");
+  useEffect(() => {
+    if (!hsProps || !table || !loaded) return;
+    const key = `${hsObject}\u0001${loaded.fileName}\u0001${loaded.sheet}`;
+    if (matchedFor.current === key) return;
+    matchedFor.current = key;
+    setSpecs((all) =>
+      all.map((spec, i) => {
+        if (spec.property) return spec;
+        const p = propertyNamed(table.headers[i] ?? spec.name, hsProps);
+        return p ? { ...spec, ...linkTo(p) } : spec;
+      }),
+    );
+  }, [hsProps, hsObject, table, loaded]);
 
   const startOver = () => {
     setDecisions({});
     setDupKeys(null);
     setDupDecisions({});
     setReportError(null);
+    setPushMapping(null);
+    setPushedIds({});
+    matchedFor.current = "";
   };
 
   const open = async (file: File | undefined) => {
@@ -145,6 +192,33 @@ export function DataMigration() {
     [result, groups, deferredDupDecisions, notes],
   );
   const pendingDups = groups.filter((g) => !dupDecisions[g.key]).length;
+
+  // Step 6: the cleaned rows as records to push, each column filling the property it's linked to.
+  const pushSource = useMemo<PushSource | null>(() => {
+    if (!final || !hsObjectInfo) return null;
+    const propertyOf = new Map(specs.filter((sp) => sp.format !== "skip").map((sp) => [sp.name.trim() || "Column", sp.property ?? ""]));
+    const linked = final.headers.map((h) => propertyOf.get(h) ?? "");
+    return {
+      id: "file",
+      title: loaded?.fileName ?? "File",
+      description: "",
+      objectType: hsObjectInfo.id,
+      objectLabel: hsObjectInfo.one,
+      fields: final.headers.map((h, k) => ({ key: String(k), label: h, kind: "text" as const })),
+      records: final.rows.map((r, i) => {
+        const first = r.find((v) => v.trim());
+        const row = final.sources[i] ?? i + 2;
+        return { ref: `row-${row}`, label: first ? `Row ${row} · ${first}` : `Row ${row}`, values: Object.fromEntries(r.map((v, k) => [String(k), v])) };
+      }),
+      empty: "No rows left after cleaning.",
+      defaults: {
+        ...EMPTY_MAPPING,
+        fields: Object.fromEntries(linked.map((name, k) => [String(k), name])),
+        idProperty: hsObjectInfo.id === "contacts" && linked.includes("email") ? "email" : "",
+      },
+      linkable: [],
+    };
+  }, [final, hsObjectInfo, specs, loaded]);
 
   const downloadReport = async (format: "pdf" | "docx") => {
     if (!loaded || !result || !final) return;
@@ -207,7 +281,7 @@ export function DataMigration() {
             <span className="t-caption">
               {loaded && table
                 ? `${table.rows.length.toLocaleString()} rows · ${table.headers.length} columns. Drop another file to start over.`
-                : "It stays on your computer: the cleaning runs in your browser."}
+                : "It stays on your computer: the cleaning runs in your browser. Nothing is sent anywhere unless you push it to HubSpot in the last step."}
             </span>
           </div>
           <button type="button" className="btn btn-secondary" disabled={reading} onClick={() => input.current?.click()}>
@@ -278,11 +352,57 @@ export function DataMigration() {
                 </Checkbox>
               </div>
             </div>
+            {hsReady ? (
+              <div className="grid-3">
+                <label className="field">
+                  <span className="field-label">Import into HubSpot as</span>
+                  <select
+                    className="input"
+                    value={hsObject}
+                    onChange={(e) => {
+                      setHsObject(e.target.value);
+                      setSpecs((all) => all.map((spec) => ({ ...spec, property: undefined })));
+                      setPushMapping(null);
+                      setPushedIds({});
+                      matchedFor.current = "";
+                    }}
+                  >
+                    <option value="">Not linked to the portal</option>
+                    {OBJECTS.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="t-caption" style={{ gridColumn: "span 2", alignSelf: "end" }}>
+                  {hsObject
+                    ? hsProps
+                      ? `Columns are linked to the portal's ${hsObjectInfo?.label.toLowerCase()} properties: each takes the property's HubSpot field type and dropdown options. ${specs.filter((sp) => sp.property).length} of ${specs.length} linked.`
+                      : "Reading the portal's properties…"
+                    : "Choose the object to link each column to one of the connected portal's properties, with its real field type and dropdown options."}
+                </p>
+              </div>
+            ) : (
+              hubspot && (
+                <p className="t-caption">
+                  Connect HubSpot on a project&apos;s HubSpot page to link columns to the portal&apos;s properties and push the cleaned rows.
+                </p>
+              )
+            )}
+            {hsError && (
+              <Callout tone="error" title="Couldn't read the portal's properties">
+                {hsError}{" "}
+                <button type="button" className="btn-link" onClick={hsRetry}>
+                  Try again
+                </button>
+              </Callout>
+            )}
             <ol className="dm-columns">
               {specs.map((spec, i) => {
                 const report = reports.get(i);
                 const samples = table.rows.map((r) => (r[i] ?? "").trim()).filter(Boolean).slice(0, 3);
-                const needsOptions = spec.format === "dropdown" || spec.format === "multi";
+                const needsOptions = spec.format === "dropdown" || spec.format === "radio" || spec.format === "multi";
                 return (
                   <li key={table.headers[i]} className={`dm-col${spec.format === "skip" ? " dm-col-skip" : ""}`}>
                     <div className="dm-col-main">
@@ -291,19 +411,31 @@ export function DataMigration() {
                       </span>
                       <span className="dm-col-samples">{samples.length ? samples.join(" · ") : "(empty column)"}</span>
                     </div>
-                    <label className="field">
-                      <span className="field-label">Name in the cleaned file</span>
-                      <input className="input" value={spec.name} onChange={(e) => setSpec(i, { name: e.target.value })} />
-                    </label>
+                    <div className="stack" style={{ gap: 8 }}>
+                      {hsProps && (
+                        <label className="field">
+                          <span className="field-label">HubSpot property</span>
+                          <PropertySelect
+                            properties={hsProps}
+                            value={spec.property ?? ""}
+                            label={`HubSpot property for ${table.headers[i]}`}
+                            placeholder="Not linked (new or no property)"
+                            onChange={(name) => {
+                              const p = hsProps.find((x) => x.name === name);
+                              setSpec(i, p ? linkTo(p) : { property: undefined });
+                              setPushMapping(null);
+                            }}
+                          />
+                        </label>
+                      )}
+                      <label className="field">
+                        <span className="field-label">Name in the cleaned file</span>
+                        <input className="input" value={spec.name} onChange={(e) => setSpec(i, { name: e.target.value })} />
+                      </label>
+                    </div>
                     <label className="field">
                       <span className="field-label">HubSpot format</span>
-                      <select className="input" value={spec.format} onChange={(e) => setSpec(i, { format: e.target.value as FormatId })}>
-                        {FORMATS.map((f) => (
-                          <option key={f.id} value={f.id}>
-                            {f.label}
-                          </option>
-                        ))}
-                      </select>
+                      <FormatSelect value={spec.format} onChange={(format) => setSpec(i, { format })} />
                       <span className="t-caption">{FORMAT_HINT[spec.format]}</span>
                     </label>
                     <div className="dm-col-result">
@@ -336,7 +468,15 @@ export function DataMigration() {
           </section>
 
           {/* 3 · Review */}
-          {ready && <DataReview items={items} decisions={decisions} onDecide={decide} />}
+          {ready && (
+            <DataReview
+              items={items}
+              decisions={decisions}
+              onDecide={decide}
+              formats={specs.map((sp) => sp.format)}
+              onFormat={(col, format) => setSpec(col, { format })}
+            />
+          )}
 
           {/* 4 · Duplicates */}
           {result && (
@@ -459,6 +599,28 @@ export function DataMigration() {
                   { key: "note", label: "What happened", width: "minmax(200px, 1.6fr)" },
                 ]}
                 rows={final.issues.slice(0, ISSUE_ROWS).map((x) => ({ ...x, row: x.row, result: x.result || "(blank)" }))}
+              />
+            </section>
+          )}
+
+          {/* 6 · Push */}
+          {pushSource && hsReady && (
+            <section className="card stack" style={{ gap: 14 }} aria-labelledby="dm-6">
+              <h2 id="dm-6" className="t-section">
+                6 · Push to HubSpot (optional)
+              </h2>
+              <p className="t-caption">
+                Instead of importing the CSV, send the cleaned rows straight to the portal as {pluralOf(hsObjectInfo!.one.toLowerCase())}.
+                This is the only step that sends the file&apos;s data out of your browser, and only when you press Push.
+              </p>
+              <PushPanel
+                source={pushSource}
+                mapping={pushMapping ?? pushSource.defaults}
+                onMapping={setPushMapping}
+                connection={hubspot}
+                ids={pushedIds}
+                matchOn
+                onPushed={(r) => setPushedIds(r.ids)}
               />
             </section>
           )}

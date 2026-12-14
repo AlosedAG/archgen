@@ -25,6 +25,11 @@ def get_engine(database_url: str) -> Engine:
         # A serverless database (Neon) suspends when idle: don't hang on a slow
         # resume, and replace connections it has closed in the meantime.
         kwargs["connect_args"] = {"connect_timeout": CONNECT_TIMEOUT_S}
+        if database_url.startswith("postgresql+psycopg"):
+            # Supabase's pooler (Supavisor / PgBouncer in transaction mode, the
+            # URL to use from serverless hosts such as Vercel) can't keep the
+            # prepared statements psycopg makes automatically: turn them off.
+            kwargs["connect_args"]["prepare_threshold"] = None
         kwargs["pool_recycle"] = 300
     if database_url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}

@@ -16,6 +16,7 @@
 
 export type FormatId =
   | "text"
+  | "textarea"
   | "name"
   | "number"
   | "date"
@@ -24,26 +25,54 @@ export type FormatId =
   | "phone"
   | "boolean"
   | "dropdown"
+  | "radio"
   | "multi"
   | "url"
   | "domain"
   | "skip";
 
-export const FORMATS: { id: FormatId; label: string; hint: string }[] = [
-  { id: "text", label: "Single-line text", hint: "Trimmed; extra spaces and hidden characters removed." },
-  { id: "name", label: "Name", hint: "Trimmed and capitalised: “ana MARÍA” becomes “Ana María”." },
-  { id: "number", label: "Number", hint: "Digits only: currency symbols, thousands separators and letters removed." },
-  { id: "date", label: "Date", hint: "Written as YYYY-MM-DD." },
-  { id: "datetime", label: "Date and time", hint: "Written as YYYY-MM-DD HH:MM." },
-  { id: "email", label: "Email", hint: "Trimmed, lower-case; invalid addresses are left blank." },
-  { id: "phone", label: "Phone number", hint: "Digits with an optional leading +; extensions removed." },
-  { id: "boolean", label: "Single checkbox (true / false)", hint: "Yes / Sí / Y / 1 / X become true; No / N / 0 become false." },
-  { id: "dropdown", label: "Dropdown select", hint: "Matched to the allowed options you list." },
-  { id: "multi", label: "Multiple checkboxes", hint: "Values separated by ; and matched to the allowed options." },
-  { id: "url", label: "URL", hint: "Starts with https:// when the scheme is missing." },
-  { id: "domain", label: "Company domain", hint: "Just the domain: no https://, www. or path." },
-  { id: "skip", label: "Don't import", hint: "Left out of the cleaned file." },
+/**
+ * The formats a column can be imported as. ``group`` "hubspot" are HubSpot's
+ * own property field types, named as HubSpot names them; "checked" are
+ * single-line text properties whose values get an extra check (names, emails,
+ * web addresses), which is how HubSpot stores them too.
+ */
+export const FORMATS: { id: FormatId; label: string; hint: string; group: "hubspot" | "checked" | "none" }[] = [
+  { id: "text", label: "Single-line text", hint: "Trimmed; extra spaces and hidden characters removed.", group: "hubspot" },
+  { id: "textarea", label: "Multi-line text", hint: "Trimmed; line breaks kept.", group: "hubspot" },
+  { id: "number", label: "Number", hint: "Digits only: currency symbols, thousands separators and letters removed.", group: "hubspot" },
+  { id: "date", label: "Date picker", hint: "Written as YYYY-MM-DD.", group: "hubspot" },
+  { id: "datetime", label: "Date and time picker", hint: "Written as YYYY-MM-DD HH:MM.", group: "hubspot" },
+  { id: "boolean", label: "Single checkbox", hint: "Yes / Sí / Y / 1 / X become true; No / N / 0 become false.", group: "hubspot" },
+  { id: "dropdown", label: "Dropdown select", hint: "Matched to the allowed options you list.", group: "hubspot" },
+  { id: "radio", label: "Radio select", hint: "Matched to the allowed options you list (one per record).", group: "hubspot" },
+  { id: "multi", label: "Multiple checkboxes", hint: "Values separated by ; and matched to the allowed options.", group: "hubspot" },
+  { id: "phone", label: "Phone number", hint: "Digits with an optional leading +; extensions removed.", group: "hubspot" },
+  { id: "name", label: "Name (single-line text)", hint: "Trimmed and capitalised: “ana MARÍA” becomes “Ana María”.", group: "checked" },
+  { id: "email", label: "Email (single-line text)", hint: "Trimmed, lower-case; invalid addresses are left blank.", group: "checked" },
+  { id: "url", label: "URL (single-line text)", hint: "Starts with https:// when the scheme is missing.", group: "checked" },
+  { id: "domain", label: "Company domain (single-line text)", hint: "Just the domain: no https://, www. or path.", group: "checked" },
+  { id: "skip", label: "Don't import", hint: "Left out of the cleaned file.", group: "none" },
 ];
+
+/** The format matching a HubSpot property: its field type, refined by what the property holds. */
+export function formatForProperty(p: { name: string; type: string; field_type: string }): FormatId {
+  const name = p.name.toLowerCase();
+  if (p.field_type === "booleancheckbox" || p.type === "bool") return "boolean";
+  if (p.field_type === "select") return "dropdown";
+  if (p.field_type === "radio") return "radio";
+  if (p.field_type === "checkbox") return "multi";
+  if (p.type === "datetime") return "datetime";
+  if (p.type === "date" || p.field_type === "date") return "date";
+  if (p.type === "number" || p.field_type === "number") return "number";
+  if (p.type === "phone_number" || p.field_type === "phonenumber" || /phone|mobile|fax/.test(name)) return "phone";
+  if (p.field_type === "textarea" || p.field_type === "html") return "textarea";
+  if (name === "email" || name.endsWith("_email")) return "email";
+  if (name === "domain") return "domain";
+  if (name === "website" || /url$/.test(name)) return "url";
+  if (name === "firstname" || name === "lastname") return "name";
+  return "text";
+}
 
 export type ColumnSpec = {
   /** The header in the cleaned file (HubSpot maps it to a property). */
@@ -51,6 +80,8 @@ export type ColumnSpec = {
   format: FormatId;
   /** Allowed values for dropdown / multiple checkboxes, one per line or comma-separated. */
   options: string;
+  /** The HubSpot property it fills (internal name), when matched to a connected portal. */
+  property?: string;
 };
 
 export type DateOrder = "auto" | "dmy" | "mdy";
@@ -175,8 +206,12 @@ export const isPlaceholder = (v: string) => NULLS.has(v.trim().toLowerCase());
 // ---- Format suggestions ---------------------------------------------------------------------
 
 const has = (header: string, ...words: string[]) => words.some((w) => header.includes(w));
-/** A word in the header that starts with one of ``words``: "count" in "Guest Count", not in "Account". */
-const hasWord = (header: string, ...words: string[]) => words.some((w) => new RegExp(`(^|[^\\p{L}])${w}`, "u").test(header));
+/**
+ * One of ``words`` as a whole word in the header (plural allowed): "count" in
+ * "Guest Count" and "Counts", not in "Account" or "County".
+ */
+const hasWord = (header: string, ...words: string[]) =>
+  words.some((w) => new RegExp(`(^|[^\\p{L}])${w}(e?s)?($|[^\\p{L}])`, "u").test(header));
 
 /** The format a column most likely needs, from its header and up to 200 of its values. */
 export function suggestFormat(header: string, values: string[]): FormatId {
@@ -345,6 +380,11 @@ export function cleanValue(format: FormatId, raw: string, spec: ColumnSpec, opti
     case "skip":
     case "text":
       return { value: v };
+    case "textarea": {
+      // Line breaks are kept; each line is tidied like single-line text.
+      const lines = raw.replace(/\r\n?/g, "\n").split("\n").map(collapse);
+      return { value: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() };
+    }
     case "name":
       return { value: properlyCased(v) ? v : titleCase(v) };
     case "number":
@@ -386,7 +426,8 @@ export function cleanValue(format: FormatId, raw: string, spec: ColumnSpec, opti
       if (/^(false|no|n|0|falso|unchecked|off)$/.test(key)) return { value: "false" };
       return { value: "", invalid: true, note: "Not a yes / no value" };
     }
-    case "dropdown": {
+    case "dropdown":
+    case "radio": {
       const allowed = splitOptions(spec.options);
       if (!allowed.length) return { value: v };
       const found = matchOption(v, allowed);
@@ -455,6 +496,8 @@ export function cleanTable(table: Table, specs: ColumnSpec[], options: CleanOpti
       const decided = overrides?.get(`${i}${collapse(raw)}`);
       return {
         raw,
+        // What counts as unchanged: multi-line text keeps its line breaks.
+        tidy: s.format === "textarea" ? raw.replace(/\r\n?/g, "\n").trim() : collapse(raw),
         original: raw.trim(),
         res: decided ? { value: decided.value, note: decided.how } : cleanValue(s.format, raw, s, options, orders[i]!),
       };
@@ -473,10 +516,10 @@ export function cleanTable(table: Table, specs: ColumnSpec[], options: CleanOpti
       seen.add(key);
     }
     // Only rows that stay in the file count towards fixes and issues.
-    results.forEach(({ raw, original, res }, k) => {
+    results.forEach(({ tidy, original, res }, k) => {
       if (res.value !== original) {
         if (original && !res.value) columns[k]!.blanked++;
-        else if (res.value !== collapse(raw) || res.note) columns[k]!.fixed++;
+        else if (res.value !== tidy || res.note) columns[k]!.fixed++;
       }
       if (res.invalid || res.note || (original && !res.value)) {
         issues.push({ row: r + 2, column: keep[k]!.s.name, original, result: res.value, note: res.note ?? "Left blank" });
