@@ -25,3 +25,6 @@ Thumbs.db
 
 # Local API data (SQLite database, saved documents)
 var/
+
+# Supabase CLI cache (linked project)
+supabase/.temp/
