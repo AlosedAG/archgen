@@ -15,6 +15,7 @@ from . import (
     portal,
     projects,
     proposals,
+    sow_qa,
     stage_planner,
     workspace,
 )
@@ -24,6 +25,7 @@ _MODULES = (
     architecture,
     portal,
     proposals,
+    sow_qa,
     discovery,
     exports,
     stage_planner,

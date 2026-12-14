@@ -26,6 +26,7 @@ MODULES = (
     "diagram",
     "portal",  # the HubSpot snapshot + audit and property-audit results, shared by the Step 2 pages
     "proposal",
+    "sow_qa",  # SOW QA: the Statement of Work prototype for the marketplace app
     "test_cases",
     "tasks",  # the internal task tracker (Tasks & progress)
     "schedule",  # the Schedule Planner: meeting plan settings and meetings

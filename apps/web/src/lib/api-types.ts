@@ -1187,6 +1187,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sow-qa/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pricing, scope groups, traceability, timeline, warnings and readiness */
+        post: operations["sow-qa_analyse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sow-qa/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A new SOW with SonaMation's standard text */
+        get: operations["sow-qa_default"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sow-qa/from-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start from the project's Proposal & SOW Builder document */
+        post: operations["sow-qa_from_proposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sow-qa/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Render the SOW PDF */
+        post: operations["sow-qa_render_pdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sow-qa/timeline/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft phases and key milestones from the workstreams */
+        post: operations["sow-qa_draft_timeline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sow-qa/transcripts/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply the chosen suggestions (blanks and new rows only) */
+        post: operations["sow-qa_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sow-qa/transcripts/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggestions for the SOW's fields from pasted call transcripts */
+        post: operations["sow-qa_suggest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sow-qa/workstreams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a workstream with its starter content */
+        post: operations["sow-qa_add_workstream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stage-planner/import": {
         parameters: {
             query?: never;
@@ -1432,6 +1568,20 @@ export interface components {
              */
             status: "In Scope" | "Out of Scope" | "Optional Add-on" | "Client Responsibility";
         };
+        /** AddWorkstreamRequest */
+        AddWorkstreamRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "migration" | "setup" | "integration" | "general";
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            sow: components["schemas"]["SowDocument"];
+        };
         /** AddonLibraryItem */
         AddonLibraryItem: {
             /**
@@ -1545,6 +1695,18 @@ export interface components {
             other: string;
             /** Selected */
             selected?: string[];
+        };
+        /** ApplySuggestionsRequest */
+        ApplySuggestionsRequest: {
+            sow: components["schemas"]["SowDocument"];
+            /** Suggestions */
+            suggestions: components["schemas"]["TranscriptSuggestion"][];
+        };
+        /** ApplySuggestionsResponse */
+        ApplySuggestionsResponse: {
+            /** Changed */
+            changed: string[];
+            sow: components["schemas"]["SowDocument"];
         };
         /** ArchitectureAssistRequest */
         ArchitectureAssistRequest: {
@@ -1706,6 +1868,21 @@ export interface components {
              * @default false
              */
             signup: boolean;
+        };
+        /** Block */
+        Block: {
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /** Items */
+            items?: string[];
+            /**
+             * Title
+             * @default
+             */
+            title: string;
         };
         /**
          * Blueprint
@@ -1884,6 +2061,19 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Bundle */
+        Bundle: {
+            /**
+             * Applies
+             * @default true
+             */
+            applies: boolean;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+        };
         /**
          * ClauseRow
          * @description One clause of this SOW's terms (a copy of the firm's library clause, editable here).
@@ -2036,6 +2226,19 @@ export interface components {
              */
             role: string;
         };
+        /** Coverage */
+        Coverage: {
+            /** Coverage */
+            coverage: string;
+            /** Id */
+            id: string;
+            /** Priority */
+            priority: string;
+            /** Requirement */
+            requirement: string;
+            /** Scope Items */
+            scope_items: string;
+        };
         /** CoverageRow */
         CoverageRow: {
             /**
@@ -2052,6 +2255,24 @@ export interface components {
              * @description Comma-separated IDs of the scope items that cite this requirement.
              */
             scope_items: string;
+        };
+        /** CurrentTool */
+        CurrentTool: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Problem
+             * @default
+             */
+            problem: string;
+            /**
+             * Used For
+             * @default
+             */
+            used_for: string;
         };
         /** CustomObjectDef */
         CustomObjectDef: {
@@ -2336,6 +2557,48 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** FeeLine */
+        FeeLine: {
+            /**
+             * Amount
+             * @default 0
+             */
+            amount: number;
+            /**
+             * Basis
+             * @description What the fee covers, as printed in the pricing table.
+             * @default
+             */
+            basis: string;
+            /**
+             * Bundled Amount
+             * @description The price when the bundle applies; 0 = no bundle price.
+             * @default 0
+             */
+            bundled_amount: number;
+            /**
+             * Hours
+             * @default 0
+             */
+            hours: number;
+            /**
+             * Item
+             * @default
+             */
+            item: string;
+            /**
+             * Type
+             * @default Fixed fee
+             * @enum {string}
+             */
+            type: "Fixed fee" | "Time and materials" | "Usage based" | "Recurring" | "Not included";
+            /**
+             * Unit
+             * @description Usage based: e.g. 'per contact found'. Recurring: per month / per quarter / per year.
+             * @default
+             */
+            unit: string;
+        };
         /** FeedbackAttachment */
         FeedbackAttachment: {
             /**
@@ -2453,6 +2716,60 @@ export interface components {
              */
             options?: string[];
         };
+        /** FromProposalRequest */
+        FromProposalRequest: {
+            proposal: components["schemas"]["ProposalDocument"];
+            sow: components["schemas"]["SowDocument"];
+        };
+        /** Gantt */
+        Gantt: {
+            /** Bars */
+            bars: components["schemas"]["GanttBar"][];
+            /** Milestones */
+            milestones: components["schemas"]["GanttMilestone"][];
+            /** Total Weeks */
+            total_weeks: number;
+        };
+        /** GanttBar */
+        GanttBar: {
+            /** Buffer */
+            buffer: boolean;
+            /** Optional */
+            optional: boolean;
+            /**
+             * Owner
+             * @enum {string}
+             */
+            owner: "SonaMation" | "Client" | "Joint";
+            /** Phase */
+            phase: string;
+            /** Start */
+            start: number;
+            /** Weeks */
+            weeks: number;
+        };
+        /** GanttMilestone */
+        GanttMilestone: {
+            /** Name */
+            name: string;
+            /** Week */
+            week: number;
+        };
+        /** GlanceItem */
+        GlanceItem: {
+            /** Id */
+            id: string;
+            /** Item */
+            item: string;
+            /** Quantity */
+            quantity: string;
+            /** Status */
+            status: string;
+            /** Workstream */
+            workstream: string;
+            /** Workstream Name */
+            workstream_name: string;
+        };
         /** GlossaryRow */
         GlossaryRow: {
             /**
@@ -2505,6 +2822,24 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** HubRow */
+        HubRow: {
+            /**
+             * Hub
+             * @default
+             */
+            hub: string;
+            /**
+             * Seats
+             * @default 0
+             */
+            seats: number;
+            /**
+             * Tier
+             * @default
+             */
+            tier: string;
         };
         /**
          * HubzyTopic
@@ -2586,6 +2921,59 @@ export interface components {
             industries: components["schemas"]["TemplateChoice"][];
             /** Sizes */
             sizes: components["schemas"]["TemplateChoice"][];
+        };
+        /** Installment */
+        Installment: {
+            /**
+             * Percent
+             * @default 0
+             */
+            percent: number;
+            /**
+             * Trigger
+             * @default
+             */
+            trigger: string;
+        };
+        /** Integration */
+        Integration: {
+            /**
+             * Complexity
+             * @default
+             */
+            complexity: string;
+            /**
+             * Matching
+             * @default
+             */
+            matching: string;
+            /** Risks */
+            risks?: string[];
+            /** Schedule */
+            schedule?: components["schemas"]["ScheduleRow"][];
+            /**
+             * Schedule Notes
+             * @default
+             */
+            schedule_notes: string;
+            /** Source Of Truth */
+            source_of_truth?: components["schemas"]["SourceOfTruth"][];
+            /** Sync Areas */
+            sync_areas?: components["schemas"]["SyncArea"][];
+            /**
+             * System
+             * @default
+             */
+            system: string;
+        };
+        /** Investment */
+        Investment: {
+            /** Core */
+            core: string;
+            /** Excluded */
+            excluded: string;
+            /** With Optional */
+            with_optional: string;
         };
         /** JepImportRequest */
         JepImportRequest: {
@@ -2734,6 +3122,22 @@ export interface components {
             /** Review */
             review?: string[];
         };
+        /** MeetingPlan */
+        MeetingPlan: {
+            /**
+             * Kind
+             * @default strategy
+             * @enum {string}
+             */
+            kind: "decisions" | "strategy" | "training";
+            /** Sessions */
+            sessions?: components["schemas"]["Session"][];
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
         /** MeetingStub */
         MeetingStub: {
             /**
@@ -2824,6 +3228,24 @@ export interface components {
              * @default
              */
             phase: string;
+        };
+        /** Milestone */
+        Milestone: {
+            /**
+             * Evidence
+             * @default
+             */
+            evidence: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Week
+             * @default 0
+             */
+            week: number;
         };
         /** MilestoneRow */
         MilestoneRow: {
@@ -2981,6 +3403,37 @@ export interface components {
              */
             success_measure: string;
         };
+        /** OptionalUpgrade */
+        OptionalUpgrade: {
+            /**
+             * Basis
+             * @description The fee basis in the pricing table (the description when blank).
+             * @default
+             */
+            basis: string;
+            /**
+             * Bundled Price
+             * @default 0
+             */
+            bundled_price: number;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Items */
+            items?: string[];
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Price
+             * @default 0
+             */
+            price: number;
+        };
         /** Owner */
         Owner: {
             /**
@@ -3046,6 +3499,26 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** Payment */
+        Payment: {
+            /**
+             * Due Terms
+             * @default
+             */
+            due_terms: string;
+            /** Installments */
+            installments?: components["schemas"]["Installment"][];
+            /**
+             * Invoicing
+             * @default
+             */
+            invoicing: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
         };
         /** PaymentSchedule */
         PaymentSchedule: {
@@ -3313,6 +3786,19 @@ export interface components {
             /** Parts */
             parts: ("responsibilities" | "timeline" | "data_quality")[];
             proposal: components["schemas"]["ProposalDocument"];
+        };
+        /** PricingLine */
+        PricingLine: {
+            /** Amount Text */
+            amount_text: string;
+            /** Basis */
+            basis: string;
+            /** Item */
+            item: string;
+            /** Optional */
+            optional: boolean;
+            /** Type */
+            type: string;
         };
         /** PricingSummary */
         PricingSummary: {
@@ -3922,6 +4408,33 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** Purchased */
+        Purchased: {
+            /**
+             * Hours
+             * @description Implementation hours bought.
+             * @default 0
+             */
+            hours: number;
+            /** Hubs */
+            hubs?: components["schemas"]["HubRow"][];
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Package
+             * @description The onboarding package bought, e.g. 'Sales Hub Professional onboarding'.
+             * @default
+             */
+            package: string;
+            /**
+             * Source
+             * @default Entered by hand
+             */
+            source: string;
+        };
         /** Question */
         Question: {
             /**
@@ -4107,6 +4620,30 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** Requirement */
+        Requirement: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Priority
+             * @default To Confirm
+             * @enum {string}
+             */
+            priority: "Must Have" | "Should Have" | "Nice to Have" | "To Confirm";
+            /**
+             * Requirement
+             * @default
+             */
+            requirement: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
         /** RequirementRow */
         RequirementRow: {
             /**
@@ -4203,6 +4740,19 @@ export interface components {
             /** Model */
             model: string;
         };
+        /** ScheduleRow */
+        ScheduleRow: {
+            /**
+             * Cadence
+             * @default
+             */
+            cadence: string;
+            /**
+             * What
+             * @default
+             */
+            what: string;
+        };
         /**
          * ScheduleSettings
          * @description How the meetings should be scheduled (every field optional).
@@ -4267,6 +4817,49 @@ export interface components {
              * @default
              */
             timezone: string;
+        };
+        /** ScopeItem */
+        ScopeItem: {
+            /**
+             * Acceptance Criteria
+             * @default
+             */
+            acceptance_criteria: string;
+            /**
+             * Id
+             * @description S-N, given automatically and never changed.
+             * @default
+             */
+            id: string;
+            /**
+             * Item
+             * @default
+             */
+            item: string;
+            /**
+             * Parent
+             * @description The S-ID of the deliverable this item belongs to.
+             * @default
+             */
+            parent: string;
+            /**
+             * Quantity
+             * @description The limit, e.g. 'Up to 15 hours' or 'Approximately 10,000 records'.
+             * @default
+             */
+            quantity: string;
+            /**
+             * Requirement Ids
+             * @description Requirements this item addresses, e.g. 'R-1, R-3'.
+             * @default
+             */
+            requirement_ids: string;
+            /**
+             * Status
+             * @default In Scope
+             * @enum {string}
+             */
+            status: "In Scope" | "Out of Scope" | "Optional Add-on" | "Client Responsibility";
         };
         /** ScopeLibraryItem */
         ScopeLibraryItem: {
@@ -4389,6 +4982,36 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Session */
+        Session: {
+            /**
+             * Audience
+             * @description Training sessions: the role or team.
+             * @default
+             */
+            audience: string;
+            /**
+             * Duration
+             * @default
+             */
+            duration: string;
+            /**
+             * Outputs
+             * @description Outputs, required decisions or the expected outcome.
+             * @default
+             */
+            outputs: string;
+            /**
+             * Session
+             * @default
+             */
+            session: string;
+            /**
+             * Topics
+             * @default
+             */
+            topics: string;
+        };
         /** SignInRequest */
         SignInRequest: {
             /** Email */
@@ -4409,6 +5032,364 @@ export interface components {
         SignedOutOthers: {
             /** Signed Out */
             signed_out: number;
+        };
+        /** SourceOfTruth */
+        SourceOfTruth: {
+            /**
+             * Owns
+             * @default
+             */
+            owns: string;
+            /**
+             * System
+             * @default
+             */
+            system: string;
+        };
+        /** SowAnalysis */
+        SowAnalysis: {
+            /** Coverage */
+            coverage: components["schemas"]["Coverage"][];
+            investment: components["schemas"]["Investment"];
+            /** Is Migration */
+            is_migration: boolean;
+            pricing: components["schemas"]["SowPricing"];
+            /** Readiness */
+            readiness: string[];
+            /** Scope By Status */
+            scope_by_status: {
+                [key: string]: components["schemas"]["GlanceItem"][];
+            };
+            /** Scope Summary */
+            scope_summary: string;
+            timeline: components["schemas"]["Gantt"];
+            /** Warnings */
+            warnings: string[];
+            /** Workstreams */
+            workstreams: components["schemas"]["WorkstreamSummary"][];
+        };
+        /** SowDataQualityRow */
+        SowDataQualityRow: {
+            /**
+             * Decision
+             * @description The risk, or the decision the client must make.
+             * @default
+             */
+            decision: string;
+            /**
+             * Issue
+             * @default
+             */
+            issue: string;
+            /**
+             * Owner
+             * @default Client
+             * @enum {string}
+             */
+            owner: "Client" | "SonaMation";
+            /**
+             * Treatment
+             * @default
+             */
+            treatment: string;
+        };
+        /**
+         * SowDocument
+         * @description A complete SOW. Start from ``GET /sow-qa/default``.
+         */
+        SowDocument: {
+            /**
+             * Acceptance
+             * @default
+             */
+            acceptance: string;
+            /** Assumptions */
+            assumptions?: string[];
+            /**
+             * Buffer Label
+             * @default
+             */
+            buffer_label: string;
+            /**
+             * Buffer Weeks
+             * @default 0
+             */
+            buffer_weeks: number;
+            bundle?: components["schemas"]["Bundle"];
+            /**
+             * Change Control
+             * @default
+             */
+            change_control: string;
+            /** Clauses */
+            clauses?: components["schemas"]["ClauseRow"][];
+            client?: components["schemas"]["Party"];
+            /** Client Responsibilities */
+            client_responsibilities?: string[];
+            /**
+             * Confidentiality
+             * @default
+             */
+            confidentiality: string;
+            /**
+             * Currency
+             * @default USD
+             */
+            currency: string;
+            /** Current Tools */
+            current_tools?: components["schemas"]["CurrentTool"][];
+            /**
+             * Document Label
+             * @default Statement of Work
+             */
+            document_label: string;
+            /**
+             * Effective Date
+             * @default
+             */
+            effective_date: string;
+            /**
+             * Exclusions
+             * @description General exclusions (Out of Scope items without a workstream).
+             */
+            exclusions?: components["schemas"]["ScopeItem"][];
+            /**
+             * Executive Summary
+             * @default
+             */
+            executive_summary: string;
+            /** Glossary */
+            glossary?: components["schemas"]["GlossaryRow"][];
+            /** Milestones */
+            milestones?: components["schemas"]["Milestone"][];
+            payment?: components["schemas"]["Payment"];
+            /**
+             * Prepared Date
+             * @default
+             */
+            prepared_date: string;
+            purchased?: components["schemas"]["Purchased"];
+            /**
+             * Reference Number
+             * @default
+             */
+            reference_number: string;
+            /** Requirements */
+            requirements?: components["schemas"]["Requirement"][];
+            /** Risks */
+            risks?: components["schemas"]["SowRiskRow"][];
+            /**
+             * Schema Version
+             * @default 1
+             */
+            schema_version: number;
+            /**
+             * Scope Summary
+             * @description The cover's dark box; written from the workstreams when blank.
+             * @default
+             */
+            scope_summary: string;
+            /**
+             * Sections
+             * @description Optional sections: scope_at_a_glance, traceability, team, risks, glossary, signatures.
+             */
+            sections?: {
+                [key: string]: boolean;
+            };
+            seller?: components["schemas"]["Party"];
+            /** Seller Responsibilities */
+            seller_responsibilities?: string[];
+            /**
+             * Status
+             * @default Draft
+             * @enum {string}
+             */
+            status: "Draft" | "Ready to send";
+            /** Team */
+            team?: components["schemas"]["SowTeamRow"][];
+            /** Timeline */
+            timeline?: components["schemas"]["SowTimelineRow"][];
+            /**
+             * Timeline Intro
+             * @default
+             */
+            timeline_intro: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Title Accent
+             * @description The cover title's second line, printed in teal.
+             * @default
+             */
+            title_accent: string;
+            /** Transcripts */
+            transcripts?: components["schemas"]["Transcript"][];
+            /**
+             * Valid Until
+             * @default
+             */
+            valid_until: string;
+            /** Workstreams */
+            workstreams?: components["schemas"]["SowWorkstream"][];
+        };
+        /** SowPricing */
+        SowPricing: {
+            /** Bundle Saving */
+            bundle_saving: number;
+            /** Core Standard Total */
+            core_standard_total: number;
+            /** Core Total */
+            core_total: number;
+            /** Currency */
+            currency: string;
+            /** Hours */
+            hours: number;
+            /** Optional Total */
+            optional_total: number;
+            /** Recurring */
+            recurring: {
+                [key: string]: number;
+            };
+            /** Usage */
+            usage: string[];
+            /** With Optional Total */
+            with_optional_total: number;
+            /** Workstreams */
+            workstreams: components["schemas"]["WorkstreamPricing"][];
+        };
+        /** SowRequest */
+        SowRequest: {
+            sow: components["schemas"]["SowDocument"];
+        };
+        /** SowRiskRow */
+        SowRiskRow: {
+            /**
+             * Mitigation
+             * @default
+             */
+            mitigation: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /**
+             * Risk
+             * @default
+             */
+            risk: string;
+        };
+        /** SowTeamRow */
+        SowTeamRow: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Responsibilities
+             * @default
+             */
+            responsibilities: string;
+            /**
+             * Role
+             * @default
+             */
+            role: string;
+            /**
+             * Side
+             * @default SonaMation
+             */
+            side: string;
+        };
+        /** SowTimelineRow */
+        SowTimelineRow: {
+            /**
+             * Optional
+             * @default false
+             */
+            optional: boolean;
+            /**
+             * Owner
+             * @default SonaMation
+             * @enum {string}
+             */
+            owner: "SonaMation" | "Client" | "Joint";
+            /**
+             * Phase
+             * @default
+             */
+            phase: string;
+            /**
+             * Start Week
+             * @description 0 = right after the phases before it.
+             * @default 0
+             */
+            start_week: number;
+            /**
+             * Weeks
+             * @default 0
+             */
+            weeks: number;
+        };
+        /** SowWorkstream */
+        SowWorkstream: {
+            /** Blocks */
+            blocks?: components["schemas"]["Block"][];
+            /** Data Quality */
+            data_quality?: components["schemas"]["SowDataQualityRow"][];
+            /** Fee Lines */
+            fee_lines?: components["schemas"]["FeeLine"][];
+            /**
+             * Fee Text
+             * @description The FEE box; written from the fee lines when blank.
+             * @default
+             */
+            fee_text: string;
+            /**
+             * Id
+             * @description W-N, given automatically.
+             * @default
+             */
+            id: string;
+            integration?: components["schemas"]["Integration"] | null;
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /**
+             * Key Quantities
+             * @description The Scope Overview's key quantities; written from the fees, limits and meetings when blank.
+             * @default
+             */
+            key_quantities: string;
+            /**
+             * Kind
+             * @default general
+             * @enum {string}
+             */
+            kind: "migration" | "setup" | "integration" | "general";
+            /** Meeting Plans */
+            meeting_plans?: components["schemas"]["MeetingPlan"][];
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Options */
+            options?: components["schemas"]["OptionalUpgrade"][];
+            /**
+             * Outcome
+             * @description The Scope Overview's primary outcome.
+             * @default
+             */
+            outcome: string;
+            /** Scope */
+            scope?: components["schemas"]["ScopeItem"][];
         };
         /** StageDef */
         StageDef: {
@@ -4539,6 +5520,36 @@ export interface components {
             /** Modules */
             modules: ("Marketing Hub" | "Sales Hub" | "Service Hub" | "Operations Hub" | "Content Hub (CMS)" | "Commerce Hub")[];
         };
+        /** SuggestRequest */
+        SuggestRequest: {
+            sow: components["schemas"]["SowDocument"];
+            /**
+             * Use Ai
+             * @description Ask the workspace's AI model when one is set up; keyword detection otherwise.
+             * @default true
+             */
+            use_ai: boolean;
+        };
+        /** SuggestResponse */
+        SuggestResponse: {
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "Detected" | "AI";
+            /** Suggestions */
+            suggestions: components["schemas"]["TranscriptSuggestion"][];
+        };
         /** SuggestedMeeting */
         SuggestedMeeting: {
             /** Agenda */
@@ -4595,6 +5606,37 @@ export interface components {
             stage: string;
             /** Title */
             title: string;
+        };
+        /** SyncArea */
+        SyncArea: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Direction
+             * @default Into HubSpot
+             * @enum {string}
+             */
+            direction: "Into HubSpot" | "From HubSpot" | "Both ways";
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Objects */
+            objects?: components["schemas"]["SyncObject"][];
+        };
+        /** SyncObject */
+        SyncObject: {
+            /** Fields */
+            fields?: string[];
+            /**
+             * Object
+             * @default
+             */
+            object: string;
         };
         /** TaskStub */
         TaskStub: {
@@ -4742,6 +5784,64 @@ export interface components {
              */
             tool: string;
         };
+        /** Transcript */
+        Transcript: {
+            /**
+             * Date
+             * @default
+             */
+            date: string;
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        };
+        /** TranscriptSuggestion */
+        TranscriptSuggestion: {
+            /**
+             * Evidence
+             * @description The transcript sentence the suggestion comes from.
+             * @default
+             */
+            evidence: string;
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Source
+             * @default Detected
+             * @enum {string}
+             */
+            source: "Detected" | "AI";
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "executive_summary" | "current_tool" | "purchased_hub" | "purchased_hours" | "workstream" | "scope_item" | "exclusion" | "requirement" | "assumption" | "client_responsibility" | "training_session" | "integration" | "data_quality";
+            /**
+             * Value
+             * @description A string, a number, or an object whose shape depends on the target.
+             */
+            value: unknown;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -4808,6 +5908,39 @@ export interface components {
             milestones: string[];
             /** Workstream */
             workstream: string;
+        };
+        /** WorkstreamPricing */
+        WorkstreamPricing: {
+            /** Fee */
+            fee: number;
+            /** Lines */
+            lines: components["schemas"]["PricingLine"][];
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+            /** Workstream */
+            workstream: string;
+        };
+        /** WorkstreamSummary */
+        WorkstreamSummary: {
+            /** Fee Text */
+            fee_text: string;
+            /** Id */
+            id: string;
+            /** Key Quantities */
+            key_quantities: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "migration" | "setup" | "integration" | "general";
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+            /** Sessions */
+            sessions: number;
         };
         /** WrdImportRequest */
         WrdImportRequest: {
@@ -7234,6 +8367,257 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "sow-qa_analyse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SowRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowAnalysis"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "sow-qa_default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowDocument"];
+                };
+            };
+        };
+    };
+    "sow-qa_from_proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowDocument"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "sow-qa_render_pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SowRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "sow-qa_draft_timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SowRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowDocument"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "sow-qa_apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplySuggestionsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplySuggestionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "sow-qa_suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "sow-qa_add_workstream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddWorkstreamRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowDocument"];
                 };
             };
             /** @description Validation Error */

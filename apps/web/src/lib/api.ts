@@ -373,6 +373,25 @@ export const applyProposalTemplate = (id: string, proposal: ProposalDocument) =>
   post<ProposalDocument>(`/proposals/templates/${id}/apply`, { proposal });
 export const proposalPdf =(proposal: ProposalDocument, stub: string) => fileFrom("/proposals/pdf", { proposal }, `${stub}.pdf`);
 
+// ---- SOW QA (the Statement of Work prototype for the marketplace app) ----------------------
+
+export type SowDocument = Schemas["SowDocument"];
+export type SowAnalysis = Schemas["SowAnalysis"];
+export type SowWorkstream = Schemas["SowWorkstream"];
+export type WorkstreamKind = Schemas["AddWorkstreamRequest"]["kind"];
+export type TranscriptSuggestion = Schemas["TranscriptSuggestion"];
+export type SuggestResponse = Schemas["SuggestResponse"];
+
+export const defaultSow = () => json<SowDocument>("/sow-qa/default");
+export const analyseSow = (sow: SowDocument, signal?: AbortSignal) => post<SowAnalysis>("/sow-qa/analysis", { sow }, signal);
+export const addSowWorkstream = (sow: SowDocument, kind: WorkstreamKind, name = "") => post<SowDocument>("/sow-qa/workstreams", { sow, kind, name });
+export const draftSowTimeline = (sow: SowDocument) => post<SowDocument>("/sow-qa/timeline/draft", { sow });
+export const sowFromProposal = (sow: SowDocument, proposal: ProposalDocument) => post<SowDocument>("/sow-qa/from-proposal", { sow, proposal });
+export const suggestFromTranscripts = (sow: SowDocument, useAi: boolean) => post<SuggestResponse>("/sow-qa/transcripts/suggest", { sow, use_ai: useAi });
+export const applyTranscriptSuggestions = (sow: SowDocument, suggestions: TranscriptSuggestion[]) =>
+  post<Schemas["ApplySuggestionsResponse"]>("/sow-qa/transcripts/apply", { sow, suggestions });
+export const sowPdf = (sow: SowDocument, stub: string) => fileFrom("/sow-qa/pdf", { sow }, `${stub}.pdf`);
+
 // ---- Deal Stage Planner ------------------------------------------------------------
 
 export async function stagePlannerTemplate(): Promise<GeneratedFile> {

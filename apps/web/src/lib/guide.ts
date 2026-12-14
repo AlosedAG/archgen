@@ -223,6 +223,21 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
   },
   {
+    key: "sow-qa",
+    title: "SOW QA",
+    step: "Step 4 · Propose",
+    summary: "The Statement of Work in SonaMation's standard structure, with suggestions from call transcripts. Prototype for the HubSpot marketplace app.",
+    steps: [
+      "Setup: the cover, what the client bought (hubs, onboarding package, hours) and the client's current tools. Or start from this project's Proposal & SOW Builder.",
+      "Call transcripts: paste the text of discovery or scoping calls and choose Suggest. Each suggestion shows the sentence it came from; apply only the ones you tick. Applying fills blanks and adds rows, never replacing what you typed.",
+      "Workstreams: add one per area of work with its starter content (migration, setup and training, integration), then edit its fee lines, scope, one row per meeting session, data-quality treatment and integration detail.",
+      "Scope & traceability: Scope at a Glance puts every item in one bucket with an S-ID; link requirements to the items that address them and list general exclusions and assumptions.",
+      "Plan & responsibilities: draft the timeline from the workstreams, set who owns each phase, add key milestones with acceptance evidence, and both parties' responsibilities.",
+      "Pricing & terms: bundled prices, the payment schedule (required to send), change control, acceptance and the legal terms.",
+      "Review & generate: fix what blocks sending, check the warnings, then download the PDF.",
+    ],
+  },
+  {
     key: "test-cases",
     title: "Test Case Document",
     step: "Step 5 · Deliver & test",

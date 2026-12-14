@@ -181,6 +181,35 @@
         "title": "AddLibraryItemsRequest",
         "type": "object"
       },
+      "AddWorkstreamRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "migration",
+              "setup",
+              "integration",
+              "general"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "sow": {
+            "$ref": "#/components/schemas/SowDocument"
+          }
+        },
+        "required": [
+          "sow",
+          "kind"
+        ],
+        "title": "AddWorkstreamRequest",
+        "type": "object"
+      },
       "AddonLibraryItem": {
         "additionalProperties": false,
         "properties": {
@@ -371,6 +400,48 @@
           }
         },
         "title": "Answer",
+        "type": "object"
+      },
+      "ApplySuggestionsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "sow": {
+            "$ref": "#/components/schemas/SowDocument"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/TranscriptSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sow",
+          "suggestions"
+        ],
+        "title": "ApplySuggestionsRequest",
+        "type": "object"
+      },
+      "ApplySuggestionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changed",
+            "type": "array"
+          },
+          "sow": {
+            "$ref": "#/components/schemas/SowDocument"
+          }
+        },
+        "required": [
+          "sow",
+          "changed"
+        ],
+        "title": "ApplySuggestionsResponse",
         "type": "object"
       },
       "ArchitectureAssistRequest": {
@@ -663,6 +734,30 @@
           }
         },
         "title": "AuthConfig",
+        "type": "object"
+      },
+      "Block": {
+        "additionalProperties": false,
+        "properties": {
+          "intro": {
+            "default": "",
+            "title": "Intro",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "Block",
         "type": "object"
       },
       "Blueprint": {
@@ -1066,6 +1161,23 @@
         "title": "BuildSectionInfo",
         "type": "object"
       },
+      "Bundle": {
+        "additionalProperties": false,
+        "properties": {
+          "applies": {
+            "default": true,
+            "title": "Applies",
+            "type": "boolean"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "title": "Bundle",
+        "type": "object"
+      },
       "ClauseRow": {
         "additionalProperties": false,
         "description": "One clause of this SOW's terms (a copy of the firm's library clause, editable here).",
@@ -1334,6 +1446,40 @@
         "title": "Contributor",
         "type": "object"
       },
+      "Coverage": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "title": "Coverage",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          },
+          "scope_items": {
+            "title": "Scope Items",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requirement",
+          "priority",
+          "scope_items",
+          "coverage"
+        ],
+        "title": "Coverage",
+        "type": "object"
+      },
       "CoverageRow": {
         "additionalProperties": false,
         "properties": {
@@ -1369,6 +1515,28 @@
           "coverage"
         ],
         "title": "CoverageRow",
+        "type": "object"
+      },
+      "CurrentTool": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "problem": {
+            "default": "",
+            "title": "Problem",
+            "type": "string"
+          },
+          "used_for": {
+            "default": "",
+            "title": "Used For",
+            "type": "string"
+          }
+        },
+        "title": "CurrentTool",
         "type": "object"
       },
       "CustomObjectDef": {
@@ -1914,6 +2082,61 @@
         "title": "ExportSection",
         "type": "object"
       },
+      "FeeLine": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "basis": {
+            "default": "",
+            "description": "What the fee covers, as printed in the pricing table.",
+            "title": "Basis",
+            "type": "string"
+          },
+          "bundled_amount": {
+            "default": 0.0,
+            "description": "The price when the bundle applies; 0 = no bundle price.",
+            "minimum": 0.0,
+            "title": "Bundled Amount",
+            "type": "number"
+          },
+          "hours": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Hours",
+            "type": "number"
+          },
+          "item": {
+            "default": "",
+            "title": "Item",
+            "type": "string"
+          },
+          "type": {
+            "default": "Fixed fee",
+            "enum": [
+              "Fixed fee",
+              "Time and materials",
+              "Usage based",
+              "Recurring",
+              "Not included"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "description": "Usage based: e.g. 'per contact found'. Recurring: per month / per quarter / per year.",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "title": "FeeLine",
+        "type": "object"
+      },
       "FeedbackAttachment": {
         "additionalProperties": false,
         "properties": {
@@ -2148,6 +2371,155 @@
         "title": "FollowUpQuestion",
         "type": "object"
       },
+      "FromProposalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/ProposalDocument"
+          },
+          "sow": {
+            "$ref": "#/components/schemas/SowDocument"
+          }
+        },
+        "required": [
+          "sow",
+          "proposal"
+        ],
+        "title": "FromProposalRequest",
+        "type": "object"
+      },
+      "Gantt": {
+        "additionalProperties": false,
+        "properties": {
+          "bars": {
+            "items": {
+              "$ref": "#/components/schemas/GanttBar"
+            },
+            "title": "Bars",
+            "type": "array"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/GanttMilestone"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "total_weeks": {
+            "title": "Total Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bars",
+          "total_weeks",
+          "milestones"
+        ],
+        "title": "Gantt",
+        "type": "object"
+      },
+      "GanttBar": {
+        "additionalProperties": false,
+        "properties": {
+          "buffer": {
+            "title": "Buffer",
+            "type": "boolean"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "owner": {
+            "enum": [
+              "SonaMation",
+              "Client",
+              "Joint"
+            ],
+            "title": "Owner",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "number"
+          }
+        },
+        "required": [
+          "phase",
+          "start",
+          "weeks",
+          "owner",
+          "optional",
+          "buffer"
+        ],
+        "title": "GanttBar",
+        "type": "object"
+      },
+      "GanttMilestone": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "week": {
+            "title": "Week",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "week"
+        ],
+        "title": "GanttMilestone",
+        "type": "object"
+      },
+      "GlanceItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "workstream": {
+            "title": "Workstream",
+            "type": "string"
+          },
+          "workstream_name": {
+            "title": "Workstream Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item",
+          "status",
+          "quantity",
+          "workstream",
+          "workstream_name"
+        ],
+        "title": "GlanceItem",
+        "type": "object"
+      },
       "GlossaryRow": {
         "additionalProperties": false,
         "properties": {
@@ -2228,6 +2600,29 @@
           "environment"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "HubRow": {
+        "additionalProperties": false,
+        "properties": {
+          "hub": {
+            "default": "",
+            "title": "Hub",
+            "type": "string"
+          },
+          "seats": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Seats",
+            "type": "number"
+          },
+          "tier": {
+            "default": "",
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "title": "HubRow",
         "type": "object"
       },
       "HubzyTopic": {
@@ -2443,6 +2838,104 @@
           "sizes"
         ],
         "title": "IndustryTemplates",
+        "type": "object"
+      },
+      "Installment": {
+        "additionalProperties": false,
+        "properties": {
+          "percent": {
+            "default": 0.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percent",
+            "type": "number"
+          },
+          "trigger": {
+            "default": "",
+            "title": "Trigger",
+            "type": "string"
+          }
+        },
+        "title": "Installment",
+        "type": "object"
+      },
+      "Integration": {
+        "additionalProperties": false,
+        "properties": {
+          "complexity": {
+            "default": "",
+            "title": "Complexity",
+            "type": "string"
+          },
+          "matching": {
+            "default": "",
+            "title": "Matching",
+            "type": "string"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
+          "schedule": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleRow"
+            },
+            "title": "Schedule",
+            "type": "array"
+          },
+          "schedule_notes": {
+            "default": "",
+            "title": "Schedule Notes",
+            "type": "string"
+          },
+          "source_of_truth": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOfTruth"
+            },
+            "title": "Source Of Truth",
+            "type": "array"
+          },
+          "sync_areas": {
+            "items": {
+              "$ref": "#/components/schemas/SyncArea"
+            },
+            "title": "Sync Areas",
+            "type": "array"
+          },
+          "system": {
+            "default": "",
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "title": "Integration",
+        "type": "object"
+      },
+      "Investment": {
+        "additionalProperties": false,
+        "properties": {
+          "core": {
+            "title": "Core",
+            "type": "string"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "string"
+          },
+          "with_optional": {
+            "title": "With Optional",
+            "type": "string"
+          }
+        },
+        "required": [
+          "core",
+          "with_optional",
+          "excluded"
+        ],
+        "title": "Investment",
         "type": "object"
       },
       "JepImportRequest": {
@@ -2742,6 +3235,35 @@
         "title": "MeetingContent",
         "type": "object"
       },
+      "MeetingPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "default": "strategy",
+            "enum": [
+              "decisions",
+              "strategy",
+              "training"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "MeetingPlan",
+        "type": "object"
+      },
       "MeetingStub": {
         "additionalProperties": false,
         "properties": {
@@ -2922,6 +3444,29 @@
           }
         },
         "title": "MethodologyRow",
+        "type": "object"
+      },
+      "Milestone": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "default": "",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "week": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Week",
+            "type": "number"
+          }
+        },
+        "title": "Milestone",
         "type": "object"
       },
       "MilestoneRow": {
@@ -3213,6 +3758,48 @@
         "title": "ObjectiveRow",
         "type": "object"
       },
+      "OptionalUpgrade": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "default": "",
+            "description": "The fee basis in the pricing table (the description when blank).",
+            "title": "Basis",
+            "type": "string"
+          },
+          "bundled_price": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Bundled Price",
+            "type": "number"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Price",
+            "type": "number"
+          }
+        },
+        "title": "OptionalUpgrade",
+        "type": "object"
+      },
       "Owner": {
         "additionalProperties": false,
         "properties": {
@@ -3338,6 +3925,35 @@
           "password"
         ],
         "title": "PasswordResetConfirm",
+        "type": "object"
+      },
+      "Payment": {
+        "additionalProperties": false,
+        "properties": {
+          "due_terms": {
+            "default": "",
+            "title": "Due Terms",
+            "type": "string"
+          },
+          "installments": {
+            "items": {
+              "$ref": "#/components/schemas/Installment"
+            },
+            "title": "Installments",
+            "type": "array"
+          },
+          "invoicing": {
+            "default": "",
+            "title": "Invoicing",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          }
+        },
+        "title": "Payment",
         "type": "object"
       },
       "PaymentSchedule": {
@@ -3871,6 +4487,40 @@
           "parts"
         ],
         "title": "PrefillRequest",
+        "type": "object"
+      },
+      "PricingLine": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_text": {
+            "title": "Amount Text",
+            "type": "string"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "basis",
+          "type",
+          "amount_text",
+          "optional"
+        ],
+        "title": "PricingLine",
         "type": "object"
       },
       "PricingSummary": {
@@ -5131,6 +5781,43 @@
         "title": "ProposalTemplateUpdate",
         "type": "object"
       },
+      "Purchased": {
+        "additionalProperties": false,
+        "properties": {
+          "hours": {
+            "default": 0.0,
+            "description": "Implementation hours bought.",
+            "minimum": 0.0,
+            "title": "Hours",
+            "type": "number"
+          },
+          "hubs": {
+            "items": {
+              "$ref": "#/components/schemas/HubRow"
+            },
+            "title": "Hubs",
+            "type": "array"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          },
+          "package": {
+            "default": "",
+            "description": "The onboarding package bought, e.g. 'Sales Hub Professional onboarding'.",
+            "title": "Package",
+            "type": "string"
+          },
+          "source": {
+            "default": "Entered by hand",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "title": "Purchased",
+        "type": "object"
+      },
       "Question": {
         "additionalProperties": false,
         "properties": {
@@ -5505,6 +6192,39 @@
         "title": "RequiredTask",
         "type": "object"
       },
+      "Requirement": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "default": "To Confirm",
+            "enum": [
+              "Must Have",
+              "Should Have",
+              "Nice to Have",
+              "To Confirm"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "requirement": {
+            "default": "",
+            "title": "Requirement",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "title": "Requirement",
+        "type": "object"
+      },
       "RequirementRow": {
         "additionalProperties": false,
         "properties": {
@@ -5679,6 +6399,23 @@
         "title": "ScheduleMeetingAssistResponse",
         "type": "object"
       },
+      "ScheduleRow": {
+        "additionalProperties": false,
+        "properties": {
+          "cadence": {
+            "default": "",
+            "title": "Cadence",
+            "type": "string"
+          },
+          "what": {
+            "default": "",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "title": "ScheduleRow",
+        "type": "object"
+      },
       "ScheduleSettings": {
         "additionalProperties": false,
         "description": "How the meetings should be scheduled (every field optional).",
@@ -5776,6 +6513,58 @@
           }
         },
         "title": "ScheduleSettings",
+        "type": "object"
+      },
+      "ScopeItem": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_criteria": {
+            "default": "",
+            "title": "Acceptance Criteria",
+            "type": "string"
+          },
+          "id": {
+            "default": "",
+            "description": "S-N, given automatically and never changed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "item": {
+            "default": "",
+            "title": "Item",
+            "type": "string"
+          },
+          "parent": {
+            "default": "",
+            "description": "The S-ID of the deliverable this item belongs to.",
+            "title": "Parent",
+            "type": "string"
+          },
+          "quantity": {
+            "default": "",
+            "description": "The limit, e.g. 'Up to 15 hours' or 'Approximately 10,000 records'.",
+            "title": "Quantity",
+            "type": "string"
+          },
+          "requirement_ids": {
+            "default": "",
+            "description": "Requirements this item addresses, e.g. 'R-1, R-3'.",
+            "title": "Requirement Ids",
+            "type": "string"
+          },
+          "status": {
+            "default": "In Scope",
+            "enum": [
+              "In Scope",
+              "Out of Scope",
+              "Optional Add-on",
+              "Client Responsibility"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "ScopeItem",
         "type": "object"
       },
       "ScopeLibraryItem": {
@@ -5986,6 +6775,40 @@
         "title": "SectionsExportRequest",
         "type": "object"
       },
+      "Session": {
+        "additionalProperties": false,
+        "properties": {
+          "audience": {
+            "default": "",
+            "description": "Training sessions: the role or team.",
+            "title": "Audience",
+            "type": "string"
+          },
+          "duration": {
+            "default": "",
+            "title": "Duration",
+            "type": "string"
+          },
+          "outputs": {
+            "default": "",
+            "description": "Outputs, required decisions or the expected outcome.",
+            "title": "Outputs",
+            "type": "string"
+          },
+          "session": {
+            "default": "",
+            "title": "Session",
+            "type": "string"
+          },
+          "topics": {
+            "default": "",
+            "title": "Topics",
+            "type": "string"
+          }
+        },
+        "title": "Session",
+        "type": "object"
+      },
       "SignInRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6051,6 +6874,632 @@
           "signed_out"
         ],
         "title": "SignedOutOthers",
+        "type": "object"
+      },
+      "SourceOfTruth": {
+        "additionalProperties": false,
+        "properties": {
+          "owns": {
+            "default": "",
+            "title": "Owns",
+            "type": "string"
+          },
+          "system": {
+            "default": "",
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "title": "SourceOfTruth",
+        "type": "object"
+      },
+      "SowAnalysis": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/Coverage"
+            },
+            "title": "Coverage",
+            "type": "array"
+          },
+          "investment": {
+            "$ref": "#/components/schemas/Investment"
+          },
+          "is_migration": {
+            "title": "Is Migration",
+            "type": "boolean"
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/SowPricing"
+          },
+          "readiness": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Readiness",
+            "type": "array"
+          },
+          "scope_by_status": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/GlanceItem"
+              },
+              "type": "array"
+            },
+            "title": "Scope By Status",
+            "type": "object"
+          },
+          "scope_summary": {
+            "title": "Scope Summary",
+            "type": "string"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/Gantt"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "workstreams": {
+            "items": {
+              "$ref": "#/components/schemas/WorkstreamSummary"
+            },
+            "title": "Workstreams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pricing",
+          "investment",
+          "workstreams",
+          "scope_by_status",
+          "coverage",
+          "timeline",
+          "scope_summary",
+          "warnings",
+          "readiness",
+          "is_migration"
+        ],
+        "title": "SowAnalysis",
+        "type": "object"
+      },
+      "SowDataQualityRow": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "default": "",
+            "description": "The risk, or the decision the client must make.",
+            "title": "Decision",
+            "type": "string"
+          },
+          "issue": {
+            "default": "",
+            "title": "Issue",
+            "type": "string"
+          },
+          "owner": {
+            "default": "Client",
+            "enum": [
+              "Client",
+              "SonaMation"
+            ],
+            "title": "Owner",
+            "type": "string"
+          },
+          "treatment": {
+            "default": "",
+            "title": "Treatment",
+            "type": "string"
+          }
+        },
+        "title": "SowDataQualityRow",
+        "type": "object"
+      },
+      "SowDocument": {
+        "additionalProperties": false,
+        "description": "A complete SOW. Start from ``GET /sow-qa/default``.",
+        "properties": {
+          "acceptance": {
+            "default": "",
+            "title": "Acceptance",
+            "type": "string"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "buffer_label": {
+            "default": "",
+            "title": "Buffer Label",
+            "type": "string"
+          },
+          "buffer_weeks": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Buffer Weeks",
+            "type": "number"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/Bundle"
+          },
+          "change_control": {
+            "default": "",
+            "title": "Change Control",
+            "type": "string"
+          },
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/ClauseRow"
+            },
+            "title": "Clauses",
+            "type": "array"
+          },
+          "client": {
+            "$ref": "#/components/schemas/Party"
+          },
+          "client_responsibilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Client Responsibilities",
+            "type": "array"
+          },
+          "confidentiality": {
+            "default": "",
+            "title": "Confidentiality",
+            "type": "string"
+          },
+          "currency": {
+            "default": "USD",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "current_tools": {
+            "items": {
+              "$ref": "#/components/schemas/CurrentTool"
+            },
+            "title": "Current Tools",
+            "type": "array"
+          },
+          "document_label": {
+            "default": "Statement of Work",
+            "title": "Document Label",
+            "type": "string"
+          },
+          "effective_date": {
+            "default": "",
+            "title": "Effective Date",
+            "type": "string"
+          },
+          "exclusions": {
+            "description": "General exclusions (Out of Scope items without a workstream).",
+            "items": {
+              "$ref": "#/components/schemas/ScopeItem"
+            },
+            "title": "Exclusions",
+            "type": "array"
+          },
+          "executive_summary": {
+            "default": "",
+            "title": "Executive Summary",
+            "type": "string"
+          },
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryRow"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/Milestone"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/Payment"
+          },
+          "prepared_date": {
+            "default": "",
+            "title": "Prepared Date",
+            "type": "string"
+          },
+          "purchased": {
+            "$ref": "#/components/schemas/Purchased"
+          },
+          "reference_number": {
+            "default": "",
+            "title": "Reference Number",
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/SowRiskRow"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
+          "schema_version": {
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "scope_summary": {
+            "default": "",
+            "description": "The cover's dark box; written from the workstreams when blank.",
+            "title": "Scope Summary",
+            "type": "string"
+          },
+          "sections": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Optional sections: scope_at_a_glance, traceability, team, risks, glossary, signatures.",
+            "title": "Sections",
+            "type": "object"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/Party"
+          },
+          "seller_responsibilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seller Responsibilities",
+            "type": "array"
+          },
+          "status": {
+            "default": "Draft",
+            "enum": [
+              "Draft",
+              "Ready to send"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "team": {
+            "items": {
+              "$ref": "#/components/schemas/SowTeamRow"
+            },
+            "title": "Team",
+            "type": "array"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/SowTimelineRow"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "timeline_intro": {
+            "default": "",
+            "title": "Timeline Intro",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "title_accent": {
+            "default": "",
+            "description": "The cover title's second line, printed in teal.",
+            "title": "Title Accent",
+            "type": "string"
+          },
+          "transcripts": {
+            "items": {
+              "$ref": "#/components/schemas/Transcript"
+            },
+            "title": "Transcripts",
+            "type": "array"
+          },
+          "valid_until": {
+            "default": "",
+            "title": "Valid Until",
+            "type": "string"
+          },
+          "workstreams": {
+            "items": {
+              "$ref": "#/components/schemas/SowWorkstream"
+            },
+            "title": "Workstreams",
+            "type": "array"
+          }
+        },
+        "title": "SowDocument",
+        "type": "object"
+      },
+      "SowPricing": {
+        "additionalProperties": false,
+        "properties": {
+          "bundle_saving": {
+            "title": "Bundle Saving",
+            "type": "number"
+          },
+          "core_standard_total": {
+            "title": "Core Standard Total",
+            "type": "number"
+          },
+          "core_total": {
+            "title": "Core Total",
+            "type": "number"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "optional_total": {
+            "title": "Optional Total",
+            "type": "number"
+          },
+          "recurring": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Recurring",
+            "type": "object"
+          },
+          "usage": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Usage",
+            "type": "array"
+          },
+          "with_optional_total": {
+            "title": "With Optional Total",
+            "type": "number"
+          },
+          "workstreams": {
+            "items": {
+              "$ref": "#/components/schemas/WorkstreamPricing"
+            },
+            "title": "Workstreams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "currency",
+          "workstreams",
+          "core_total",
+          "core_standard_total",
+          "bundle_saving",
+          "optional_total",
+          "with_optional_total",
+          "recurring",
+          "usage",
+          "hours"
+        ],
+        "title": "SowPricing",
+        "type": "object"
+      },
+      "SowRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "sow": {
+            "$ref": "#/components/schemas/SowDocument"
+          }
+        },
+        "required": [
+          "sow"
+        ],
+        "title": "SowRequest",
+        "type": "object"
+      },
+      "SowRiskRow": {
+        "additionalProperties": false,
+        "properties": {
+          "mitigation": {
+            "default": "",
+            "title": "Mitigation",
+            "type": "string"
+          },
+          "owner": {
+            "default": "",
+            "title": "Owner",
+            "type": "string"
+          },
+          "risk": {
+            "default": "",
+            "title": "Risk",
+            "type": "string"
+          }
+        },
+        "title": "SowRiskRow",
+        "type": "object"
+      },
+      "SowTeamRow": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "responsibilities": {
+            "default": "",
+            "title": "Responsibilities",
+            "type": "string"
+          },
+          "role": {
+            "default": "",
+            "title": "Role",
+            "type": "string"
+          },
+          "side": {
+            "default": "SonaMation",
+            "title": "Side",
+            "type": "string"
+          }
+        },
+        "title": "SowTeamRow",
+        "type": "object"
+      },
+      "SowTimelineRow": {
+        "additionalProperties": false,
+        "properties": {
+          "optional": {
+            "default": false,
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "owner": {
+            "default": "SonaMation",
+            "enum": [
+              "SonaMation",
+              "Client",
+              "Joint"
+            ],
+            "title": "Owner",
+            "type": "string"
+          },
+          "phase": {
+            "default": "",
+            "title": "Phase",
+            "type": "string"
+          },
+          "start_week": {
+            "default": 0.0,
+            "description": "0 = right after the phases before it.",
+            "minimum": 0.0,
+            "title": "Start Week",
+            "type": "number"
+          },
+          "weeks": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Weeks",
+            "type": "number"
+          }
+        },
+        "title": "SowTimelineRow",
+        "type": "object"
+      },
+      "SowWorkstream": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "data_quality": {
+            "items": {
+              "$ref": "#/components/schemas/SowDataQualityRow"
+            },
+            "title": "Data Quality",
+            "type": "array"
+          },
+          "fee_lines": {
+            "items": {
+              "$ref": "#/components/schemas/FeeLine"
+            },
+            "title": "Fee Lines",
+            "type": "array"
+          },
+          "fee_text": {
+            "default": "",
+            "description": "The FEE box; written from the fee lines when blank.",
+            "title": "Fee Text",
+            "type": "string"
+          },
+          "id": {
+            "default": "",
+            "description": "W-N, given automatically.",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Integration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intro": {
+            "default": "",
+            "title": "Intro",
+            "type": "string"
+          },
+          "key_quantities": {
+            "default": "",
+            "description": "The Scope Overview's key quantities; written from the fees, limits and meetings when blank.",
+            "title": "Key Quantities",
+            "type": "string"
+          },
+          "kind": {
+            "default": "general",
+            "enum": [
+              "migration",
+              "setup",
+              "integration",
+              "general"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "meeting_plans": {
+            "items": {
+              "$ref": "#/components/schemas/MeetingPlan"
+            },
+            "title": "Meeting Plans",
+            "type": "array"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionalUpgrade"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "",
+            "description": "The Scope Overview's primary outcome.",
+            "title": "Outcome",
+            "type": "string"
+          },
+          "scope": {
+            "items": {
+              "$ref": "#/components/schemas/ScopeItem"
+            },
+            "title": "Scope",
+            "type": "array"
+          }
+        },
+        "title": "SowWorkstream",
         "type": "object"
       },
       "StageDef": {
@@ -6337,6 +7786,61 @@
         "title": "SuggestModulesResponse",
         "type": "object"
       },
+      "SuggestRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "sow": {
+            "$ref": "#/components/schemas/SowDocument"
+          },
+          "use_ai": {
+            "default": true,
+            "description": "Ask the workspace's AI model when one is set up; keyword detection otherwise.",
+            "title": "Use Ai",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sow"
+        ],
+        "title": "SuggestRequest",
+        "type": "object"
+      },
+      "SuggestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "default": "",
+            "title": "Model",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "Detected",
+              "AI"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/TranscriptSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggestions",
+          "source"
+        ],
+        "title": "SuggestResponse",
+        "type": "object"
+      },
       "SuggestedMeeting": {
         "additionalProperties": false,
         "properties": {
@@ -6448,6 +7952,59 @@
           "title"
         ],
         "title": "SuggestedTask",
+        "type": "object"
+      },
+      "SyncArea": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "direction": {
+            "default": "Into HubSpot",
+            "enum": [
+              "Into HubSpot",
+              "From HubSpot",
+              "Both ways"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/SyncObject"
+            },
+            "title": "Objects",
+            "type": "array"
+          }
+        },
+        "title": "SyncArea",
+        "type": "object"
+      },
+      "SyncObject": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "object": {
+            "default": "",
+            "title": "Object",
+            "type": "string"
+          }
+        },
+        "title": "SyncObject",
         "type": "object"
       },
       "TaskStub": {
@@ -6681,6 +8238,93 @@
         "title": "ToolRow",
         "type": "object"
       },
+      "Transcript": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": "",
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 120000,
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "Transcript",
+        "type": "object"
+      },
+      "TranscriptSuggestion": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "default": "",
+            "description": "The transcript sentence the suggestion comes from.",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "default": "Detected",
+            "enum": [
+              "Detected",
+              "AI"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "executive_summary",
+              "current_tool",
+              "purchased_hub",
+              "purchased_hours",
+              "workstream",
+              "scope_item",
+              "exclusion",
+              "requirement",
+              "assumption",
+              "client_responsibility",
+              "training_session",
+              "integration",
+              "data_quality"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "value": {
+            "description": "A string, a number, or an object whose shape depends on the target.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "target",
+          "value"
+        ],
+        "title": "TranscriptSuggestion",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -6830,6 +8474,93 @@
           "milestones"
         ],
         "title": "WorkstreamFee",
+        "type": "object"
+      },
+      "WorkstreamPricing": {
+        "additionalProperties": false,
+        "properties": {
+          "fee": {
+            "title": "Fee",
+            "type": "number"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PricingLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "workstream": {
+            "title": "Workstream",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workstream",
+          "number",
+          "name",
+          "fee",
+          "lines"
+        ],
+        "title": "WorkstreamPricing",
+        "type": "object"
+      },
+      "WorkstreamSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "fee_text": {
+            "title": "Fee Text",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key_quantities": {
+            "title": "Key Quantities",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "migration",
+              "setup",
+              "integration",
+              "general"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "name",
+          "kind",
+          "fee_text",
+          "key_quantities",
+          "sessions"
+        ],
+        "title": "WorkstreamSummary",
         "type": "object"
       },
       "WrdImportRequest": {
@@ -10463,6 +12194,355 @@
         "summary": "Render the executive report (client or internal edition)",
         "tags": [
           "portal"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/analysis": {
+      "post": {
+        "operationId": "sow-qa_analyse",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowAnalysis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Pricing, scope groups, traceability, timeline, warnings and readiness",
+        "tags": [
+          "sow-qa"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/default": {
+      "get": {
+        "operationId": "sow-qa_default",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "A new SOW with SonaMation's standard text",
+        "tags": [
+          "sow-qa"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/from-proposal": {
+      "post": {
+        "operationId": "sow-qa_from_proposal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromProposalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Start from the project's Proposal & SOW Builder document",
+        "tags": [
+          "sow-qa"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/pdf": {
+      "post": {
+        "operationId": "sow-qa_render_pdf",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Render the SOW PDF",
+        "tags": [
+          "sow-qa"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/timeline/draft": {
+      "post": {
+        "operationId": "sow-qa_draft_timeline",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Draft phases and key milestones from the workstreams",
+        "tags": [
+          "sow-qa"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/transcripts/apply": {
+      "post": {
+        "operationId": "sow-qa_apply",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplySuggestionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplySuggestionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Apply the chosen suggestions (blanks and new rows only)",
+        "tags": [
+          "sow-qa"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/transcripts/suggest": {
+      "post": {
+        "operationId": "sow-qa_suggest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Suggestions for the SOW's fields from pasted call transcripts",
+        "tags": [
+          "sow-qa"
+        ]
+      }
+    },
+    "/api/v1/sow-qa/workstreams": {
+      "post": {
+        "operationId": "sow-qa_add_workstream",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddWorkstreamRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Add a workstream with its starter content",
+        "tags": [
+          "sow-qa"
         ]
       }
     },

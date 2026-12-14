@@ -58,7 +58,13 @@ export const NAV: NavSection[] = [
           { label: "Architecture Diagram", icon: "share", page: "diagram" },
         ],
       },
-      { label: "4 · Propose", items: [{ label: "Proposal & SOW Builder", icon: "sign", page: "proposal" }] },
+      {
+        label: "4 · Propose",
+        items: [
+          { label: "Proposal & SOW Builder", icon: "sign", page: "proposal" },
+          { label: "SOW QA", icon: "check", page: "sow-qa" },
+        ],
+      },
       {
         label: "5 · Deliver",
         items: [

@@ -14,8 +14,10 @@ import { Callout, Checkbox } from "@/components/ui";
 import { ApiError, listSowClauses, type LibraryClause, type ProposalDocument } from "@/lib/api";
 import { clauseBlanks, LEGAL_NOTE, TOKENS } from "@/lib/clauses";
 
+// The fields this tab reads; the Proposal & SOW Builder and SOW QA documents both have them.
+type TermsDoc = Pick<ProposalDocument, "clauses" | "valid_until" | "effective_date" | "confidentiality" | "client" | "seller">;
 type Clause = NonNullable<ProposalDocument["clauses"]>[number];
-type Props = { doc: ProposalDocument; set: (patch: Partial<ProposalDocument>) => void };
+type Props = { doc: TermsDoc; set: (patch: Partial<TermsDoc>) => void };
 
 const toClause = (c: LibraryClause): Clause => ({ key: c.key, title: c.title, body: c.body, include: c.include_by_default });
 
