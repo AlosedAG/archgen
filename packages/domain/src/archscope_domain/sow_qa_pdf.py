@@ -407,9 +407,11 @@ def _cover(pdf: SowPDF) -> None:
 def _executive_summary(pdf: SowPDF) -> None:
     s = pdf.sow
     pdf.add_page()
+    ws = sq.workstreams(s)
+    if not (sq.text(s.get("executive_summary")) or ws):
+        return  # nothing to say: no empty heading
     pdf.section("Executive Summary")
     pdf.para(s.get("executive_summary"))
-    ws = sq.workstreams(s)
     if ws:
         pdf.h3("Scope Overview")
         pdf.grid(
@@ -425,7 +427,7 @@ def _scope_at_a_glance(pdf: SowPDF) -> None:
         return
     pdf.section("Scope at a Glance")
     pdf.para(
-        "Every item in this SOW sits in exactly one of these four groups. Items carry an ID (S-1, S-2…) so a question or change "
+        "Every item in this SOW sits in exactly one of the groups below. Items carry an ID (S-1, S-2…) so a question or change "
         "request can refer to them directly."
     )
     hints = {
@@ -742,7 +744,7 @@ def _workstream(pdf: SowPDF, w: dict[str, Any]) -> None:
             )
 
 
-def _gantt(pdf: SowPDF, chart: dict[str, Any]) -> None:
+def _gantt(pdf: SowPDF, chart: dict[str, Any], *, legend: bool = True) -> None:
     bars = chart["bars"]
     if not bars:
         return
@@ -805,6 +807,9 @@ def _gantt(pdf: SowPDF, chart: dict[str, Any]) -> None:
             pdf.line(pdf.l_margin + pad, y, pdf.l_margin + pdf.cw - pad, y)
     # Who does the work, below the chart.
     pdf.set_y(top + height + 2.4)
+    if not legend:
+        pdf.set_y(pdf.get_y() + 3)
+        return
     lx = pdf.l_margin
     for label, fill in (("SonaMation", INK), ("Client", TEAL), ("Joint", STEEL), ("Optional", TEAL_SOFT), ("Buffer", GREY_BAR)):
         pdf.set_fill_color(*fill)
@@ -847,7 +852,7 @@ def _responsibilities(pdf: SowPDF) -> None:
         pdf.h3(f"{pdf.seller} Responsibilities")
         pdf.bullets(seller)
     if client:
-        pdf.h3(f"{pdf.client} Responsibilities")
+        pdf.h3(f"{pdf.client[:1].upper()}{pdf.client[1:]} Responsibilities")
         pdf.bullets(client)
     if team and (s.get("sections") or {}).get("team", True):
         pdf.h3("Project Team")

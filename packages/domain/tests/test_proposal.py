@@ -267,9 +267,9 @@ def test_pdf_contains_scope_buckets_volumes_and_totals():
     text = _pdf_text(proposal_to_pdf(p))
     for expected in (
         "Scope at a Glance",
-        "INCLUDED",
-        "NOT INCLUDED",
-        "AVAILABLE AS ADD-ON",
+        "Included",
+        "Not Included",
+        "Available as Add-on",
         "Technical Approach",
         "Management Approach",
         "Cost & Pricing",
